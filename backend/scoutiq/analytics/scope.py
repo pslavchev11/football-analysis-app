@@ -93,12 +93,14 @@ def match_scope(match_id: int, max_period: int = 4) -> Scope:
 def prelude(scope: Scope) -> str:
     # The pairs are integers read from our own database, so inlining them is safe.
     values = ", ".join(f"({int(t)}, {int(m)})" for t, m in scope.pairs)
+    # Naming the Hive partition lets DuckDB skip every other competition-season's Parquet files.
+    partition = f"competition_id = {int(scope.competition_id)} AND season_id = {int(scope.season_id)}"
     return f"""
 WITH sample(team_id, match_id) AS (VALUES {values}),
 period_len AS (
   SELECT match_id, period, max(ts_seconds) AS len
   FROM events
-  WHERE period <= {int(scope.max_period)} AND period < 5
+  WHERE {partition} AND period <= {int(scope.max_period)} AND period < 5
     AND match_id IN (SELECT match_id FROM sample)
   GROUP BY 1, 2),
 period_offset AS (
@@ -109,7 +111,8 @@ period_offset AS (
 match_len AS (SELECT match_id, sum(len) / 60.0 AS match_min FROM period_len GROUP BY 1),
 ev AS (
   SELECT e.*, o.off + e.ts_seconds AS t_abs
-  FROM events e JOIN period_offset o USING (match_id, period))
+  FROM events e JOIN period_offset o USING (match_id, period)
+  WHERE {partition})
 """
 
 
