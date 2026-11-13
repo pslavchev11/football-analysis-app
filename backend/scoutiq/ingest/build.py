@@ -185,7 +185,8 @@ def rebuild_competitions(index: list[dict]) -> None:
             continue
         cid, sid = int(found.group(1)), int(found.group(2))
         t = pq.read_table(d / "part-0.parquet", columns=["home_team_id", "away_team_id"])
-        appearances = Counter(t.column("home_team_id").to_pylist()) + Counter(t.column("away_team_id").to_pylist())
+        appearances = Counter(t.column("home_team_id").to_pylist())
+        appearances.update(t.column("away_team_id").to_pylist())
         n_matches = t.num_rows
         focus = None
         if appearances:

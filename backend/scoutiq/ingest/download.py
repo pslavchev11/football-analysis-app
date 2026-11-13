@@ -36,10 +36,13 @@ def raw_path(rel: str) -> Path:
     return config.RAW_DIR / rel
 
 
-def _fetch_one(client: httpx.Client, rel: str, refresh: bool) -> str:
+def _on_disk(rel: str) -> bool:
     target = raw_path(rel)
-    if not refresh and target.exists() and target.stat().st_size > 0:
-        return "skipped"
+    return target.exists() and target.stat().st_size > 0
+
+
+def _fetch_one(client: httpx.Client, rel: str) -> str:
+    target = raw_path(rel)
     target.parent.mkdir(parents=True, exist_ok=True)
     part = target.with_name(target.name + ".part")
     for attempt in range(len(BACKOFF_SECONDS) + 1):
@@ -70,13 +73,21 @@ def download(
     ``missing`` and never aborts the run.
     """
     report = DownloadReport()
+    todo = []
+    for rel in paths:
+        if not refresh and _on_disk(rel):
+            report.skipped.append(rel)
+        else:
+            todo.append(rel)
+    if not todo:
+        return report  # nothing to fetch: do not pay for building an HTTP client
     owns_client = client is None
     if client is None:
         client = httpx.Client(timeout=TIMEOUT_SECONDS, follow_redirects=True)
     try:
         with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-            results = pool.map(lambda rel: _fetch_one(client, rel, refresh), paths)
-            for rel, status in zip(paths, results, strict=True):
+            results = pool.map(lambda rel: _fetch_one(client, rel), todo)
+            for rel, status in zip(todo, results, strict=True):
                 getattr(report, status).append(rel)
     finally:
         if owns_client:
