@@ -1,0 +1,36 @@
+[project]
+name = "scoutiq"
+version = "0.1.0"
+description = "Local-first opponent-analysis workstation for football coaches and analysts"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.162,<1",
+    "uvicorn[standard]>=0.54",
+    "duckdb>=2.0,<3",
+    "pyarrow>=26",
+    "httpx>=0.28",
+    "pydantic>=2.14",
+]
+
+[dependency-groups]
+# httpx2 is what Starlette's TestClient now expects; the app itself uses httpx
+dev = ["pytest>=9.2", "ruff>=0.17", "httpx2>=2.16"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["scoutiq"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["data: needs ingested Euro 2024 Parquet"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]  # FastAPI's Query()/Depends() defaults

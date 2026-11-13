@@ -1,0 +1,233 @@
+[
+ {
+  "team_id": 9001,
+  "team_name": "Northfield",
+  "lineup": [
+   {
+    "player_id": 101,
+    "player_name": "Aldo Test Keeper",
+    "player_nickname": null,
+    "jersey_number": 1,
+    "country": {
+     "id": 1,
+     "name": "Testland"
+    },
+    "cards": [],
+    "positions": [
+     {
+      "position_id": 1,
+      "position": "Goalkeeper",
+      "from": "00:00",
+      "to": null,
+      "from_period": 1,
+      "to_period": null,
+      "start_reason": "Starting XI",
+      "end_reason": "Final Whistle"
+     }
+    ]
+   },
+   {
+    "player_id": 108,
+    "player_name": "Eight Mid",
+    "player_nickname": null,
+    "jersey_number": 8,
+    "country": {
+     "id": 1,
+     "name": "Testland"
+    },
+    "cards": [],
+    "positions": [
+     {
+      "position_id": 1,
+      "position": "Right Center Midfield",
+      "from": "00:00",
+      "to": null,
+      "from_period": 1,
+      "to_period": null,
+      "start_reason": "Starting XI",
+      "end_reason": "Final Whistle"
+     }
+    ]
+   },
+   {
+    "player_id": 109,
+    "player_name": "Nuno Example de Nine Forward",
+    "player_nickname": "Nine",
+    "jersey_number": 9,
+    "country": {
+     "id": 1,
+     "name": "Testland"
+    },
+    "cards": [],
+    "positions": [
+     {
+      "position_id": 1,
+      "position": "Center Forward",
+      "from": "00:00",
+      "to": null,
+      "from_period": 1,
+      "to_period": null,
+      "start_reason": "Starting XI",
+      "end_reason": "Final Whistle"
+     }
+    ]
+   },
+   {
+    "player_id": 107,
+    "player_name": "Seven Winger",
+    "player_nickname": null,
+    "jersey_number": 7,
+    "country": {
+     "id": 1,
+     "name": "Testland"
+    },
+    "cards": [],
+    "positions": [
+     {
+      "position_id": 1,
+      "position": "Right Wing",
+      "from": "00:00",
+      "to": null,
+      "from_period": 1,
+      "to_period": null,
+      "start_reason": "Starting XI",
+      "end_reason": "Final Whistle"
+     }
+    ]
+   },
+   {
+    "player_id": 114,
+    "player_name": "Fourteen Middle Name Sub",
+    "player_nickname": null,
+    "jersey_number": 14,
+    "country": {
+     "id": 1,
+     "name": "Testland"
+    },
+    "cards": [],
+    "positions": [
+     {
+      "position_id": 1,
+      "position": "Right Wing",
+      "from": "00:00",
+      "to": null,
+      "from_period": 1,
+      "to_period": null,
+      "start_reason": "Substitution - On (Tactical)",
+      "end_reason": "Final Whistle"
+     }
+    ]
+   },
+   {
+    "player_id": 130,
+    "player_name": "Unused Reserve",
+    "player_nickname": null,
+    "jersey_number": 30,
+    "country": {
+     "id": 1,
+     "name": "Testland"
+    },
+    "cards": [],
+    "positions": []
+   }
+  ]
+ },
+ {
+  "team_id": 9002,
+  "team_name": "Riverside",
+  "lineup": [
+   {
+    "player_id": 201,
+    "player_name": "Bruno Sample",
+    "player_nickname": null,
+    "jersey_number": 1,
+    "country": {
+     "id": 1,
+     "name": "Testland"
+    },
+    "cards": [],
+    "positions": [
+     {
+      "position_id": 1,
+      "position": "Goalkeeper",
+      "from": "00:00",
+      "to": null,
+      "from_period": 1,
+      "to_period": null,
+      "start_reason": "Starting XI",
+      "end_reason": "Final Whistle"
+     }
+    ]
+   },
+   {
+    "player_id": 204,
+    "player_name": "Four Stopper",
+    "player_nickname": null,
+    "jersey_number": 4,
+    "country": {
+     "id": 1,
+     "name": "Testland"
+    },
+    "cards": [],
+    "positions": [
+     {
+      "position_id": 1,
+      "position": "Right Center Back",
+      "from": "00:00",
+      "to": null,
+      "from_period": 1,
+      "to_period": null,
+      "start_reason": "Starting XI",
+      "end_reason": "Final Whistle"
+     }
+    ]
+   },
+   {
+    "player_id": 206,
+    "player_name": "Six Holder",
+    "player_nickname": "Sixy",
+    "jersey_number": 6,
+    "country": {
+     "id": 1,
+     "name": "Testland"
+    },
+    "cards": [],
+    "positions": [
+     {
+      "position_id": 1,
+      "position": "Center Defensive Midfield",
+      "from": "00:00",
+      "to": null,
+      "from_period": 1,
+      "to_period": null,
+      "start_reason": "Starting XI",
+      "end_reason": "Final Whistle"
+     }
+    ]
+   },
+   {
+    "player_id": 209,
+    "player_name": "Nine Striker",
+    "player_nickname": null,
+    "jersey_number": 9,
+    "country": {
+     "id": 1,
+     "name": "Testland"
+    },
+    "cards": [],
+    "positions": [
+     {
+      "position_id": 1,
+      "position": "Center Forward",
+      "from": "00:00",
+      "to": null,
+      "from_period": 1,
+      "to_period": null,
+      "start_reason": "Starting XI",
+      "end_reason": "Final Whistle"
+     }
+    ]
+   }
+  ]
+ }
+]
