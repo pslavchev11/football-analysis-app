@@ -1,0 +1,82 @@
+"""Shared fixtures.
+
+Offline tests run against synthetic fixtures in a temp data dir. Tests marked ``data`` need
+Euro 2024 ingested into the real data dir (``make ingest SET=euro2024``) and are skipped otherwise.
+"""
+
+import shutil
+from pathlib import Path
+
+import pytest
+
+from scoutiq import config, store
+
+FIXTURES = Path(__file__).parent / "fixtures"
+MINI = (999, 1)  # synthetic competition-season
+MINI_MATCH_ID = 900001
+
+_REAL_PARQUET_DIR = config.PARQUET_DIR
+_EURO_EVENTS = _REAL_PARQUET_DIR / "events" / "competition_id=55" / "season_id=282" / "part-0.parquet"
+
+
+def pytest_collection_modifyitems(items):
+    if _EURO_EVENTS.exists():
+        return
+    skip = pytest.mark.skip(reason="Euro 2024 is not ingested (make ingest SET=euro2024)")
+    for item in items:
+        if "data" in item.keywords:
+            item.add_marker(skip)
+
+
+@pytest.fixture
+def data_dir(tmp_path, monkeypatch):
+    """An empty, isolated data dir; the store is re-pointed at it and restored afterwards."""
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(config, "RAW_DIR", tmp_path / "raw" / "statsbomb")
+    monkeypatch.setattr(config, "PARQUET_DIR", tmp_path / "parquet")
+    store.refresh_views()
+    yield tmp_path
+    monkeypatch.undo()
+    store.refresh_views()
+
+
+@pytest.fixture
+def mini_raw(data_dir):
+    """Raw synthetic files laid out like StatsBomb's, so the build runs with no network."""
+    raw = config.RAW_DIR
+    for src, rel in [
+        ("mini_competitions.json", "competitions.json"),
+        ("mini_matches.json", f"matches/{MINI[0]}/{MINI[1]}.json"),
+        ("mini_match.json", f"events/{MINI_MATCH_ID}.json"),
+        ("mini_lineups.json", f"lineups/{MINI_MATCH_ID}.json"),
+    ]:
+        target = raw / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(FIXTURES / src, target)
+    return raw
+
+
+@pytest.fixture
+def mini_ingested(mini_raw):
+    from scoutiq.ingest.build import build_competition_season
+
+    summary = build_competition_season(*MINI)
+    store.refresh_views()
+    return summary
+
+
+@pytest.fixture
+def client():
+    from fastapi.testclient import TestClient
+
+    from scoutiq.api.main import app
+
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture
+def euro():
+    """Real data: make sure the store points at the real Parquet dir."""
+    store.refresh_views()
+    return (55, 282)

@@ -1,0 +1,783 @@
+[
+ {
+  "id": "00000000-0000-4000-8000-000000000001",
+  "index": 1,
+  "period": 1,
+  "timestamp": "00:00:00.000",
+  "minute": 0,
+  "second": 0,
+  "type": {
+   "id": 35,
+   "name": "Starting XI"
+  },
+  "possession": 1,
+  "possession_team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "Regular Play"
+  },
+  "team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "duration": 0.0,
+  "tactics": {
+   "formation": 433,
+   "lineup": [
+    {
+     "player": {
+      "id": 101,
+      "name": "Aldo Test Keeper"
+     },
+     "position": {
+      "id": 1,
+      "name": "Goalkeeper"
+     },
+     "jersey_number": 1
+    }
+   ]
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000002",
+  "index": 2,
+  "period": 1,
+  "timestamp": "00:00:00.000",
+  "minute": 0,
+  "second": 0,
+  "type": {
+   "id": 35,
+   "name": "Starting XI"
+  },
+  "possession": 1,
+  "possession_team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "Regular Play"
+  },
+  "team": {
+   "id": 9002,
+   "name": "Riverside"
+  },
+  "duration": 0.0,
+  "tactics": {
+   "formation": 442,
+   "lineup": [
+    {
+     "player": {
+      "id": 201,
+      "name": "Bruno Sample"
+     },
+     "position": {
+      "id": 1,
+      "name": "Goalkeeper"
+     },
+     "jersey_number": 1
+    }
+   ]
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000003",
+  "index": 3,
+  "period": 1,
+  "timestamp": "00:00:01.250",
+  "minute": 0,
+  "second": 1,
+  "type": {
+   "id": 30,
+   "name": "Pass"
+  },
+  "possession": 2,
+  "possession_team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "From Kick Off"
+  },
+  "team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "player": {
+   "id": 109,
+   "name": "Nine Forward"
+  },
+  "position": {
+   "id": 23,
+   "name": "Center Forward"
+  },
+  "location": [
+   60.0,
+   40.0
+  ],
+  "duration": 1.1,
+  "pass": {
+   "recipient": {
+    "id": 108,
+    "name": "Eight Mid"
+   },
+   "length": 12.5,
+   "angle": 3.05,
+   "height": {
+    "id": 1,
+    "name": "Ground Pass"
+   },
+   "end_location": [
+    47.6,
+    41.2
+   ],
+   "body_part": {
+    "id": 40,
+    "name": "Right Foot"
+   },
+   "type": {
+    "id": 65,
+    "name": "Kick Off"
+   }
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000004",
+  "index": 4,
+  "period": 1,
+  "timestamp": "00:00:02.350",
+  "minute": 0,
+  "second": 2,
+  "type": {
+   "id": 42,
+   "name": "Ball Receipt*"
+  },
+  "possession": 2,
+  "possession_team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "From Kick Off"
+  },
+  "team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "player": {
+   "id": 108,
+   "name": "Eight Mid"
+  },
+  "position": {
+   "id": 13,
+   "name": "Right Center Midfield"
+  },
+  "location": [
+   47.6,
+   41.2
+  ]
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000005",
+  "index": 5,
+  "period": 1,
+  "timestamp": "00:00:02.350",
+  "minute": 0,
+  "second": 2,
+  "type": {
+   "id": 43,
+   "name": "Carry"
+  },
+  "possession": 2,
+  "possession_team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "From Kick Off"
+  },
+  "team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "player": {
+   "id": 108,
+   "name": "Eight Mid"
+  },
+  "position": {
+   "id": 13,
+   "name": "Right Center Midfield"
+  },
+  "location": [
+   47.6,
+   41.2
+  ],
+  "duration": 2.4,
+  "carry": {
+   "end_location": [
+    55.0,
+    44.5
+   ]
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000006",
+  "index": 6,
+  "period": 1,
+  "timestamp": "00:00:05.100",
+  "minute": 0,
+  "second": 5,
+  "type": {
+   "id": 30,
+   "name": "Pass"
+  },
+  "possession": 2,
+  "possession_team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "From Kick Off"
+  },
+  "team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "player": {
+   "id": 108,
+   "name": "Eight Mid"
+  },
+  "position": {
+   "id": 13,
+   "name": "Right Center Midfield"
+  },
+  "location": [
+   55.0,
+   44.5
+  ],
+  "duration": 1.8,
+  "under_pressure": true,
+  "pass": {
+   "length": 31.0,
+   "angle": -0.4,
+   "height": {
+    "id": 3,
+    "name": "High Pass"
+   },
+   "end_location": [
+    83.5,
+    32.4
+   ],
+   "body_part": {
+    "id": 40,
+    "name": "Right Foot"
+   },
+   "outcome": {
+    "id": 9,
+    "name": "Incomplete"
+   },
+   "switch": true
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000007",
+  "index": 7,
+  "period": 1,
+  "timestamp": "00:00:09.400",
+  "minute": 0,
+  "second": 9,
+  "type": {
+   "id": 17,
+   "name": "Pressure"
+  },
+  "possession": 3,
+  "possession_team": {
+   "id": 9002,
+   "name": "Riverside"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "Regular Play"
+  },
+  "team": {
+   "id": 9002,
+   "name": "Riverside"
+  },
+  "player": {
+   "id": 206,
+   "name": "Six Holder"
+  },
+  "position": {
+   "id": 10,
+   "name": "Center Defensive Midfield"
+  },
+  "location": [
+   38.0,
+   50.0
+  ],
+  "duration": 0.6,
+  "counterpress": true
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000008",
+  "index": 8,
+  "period": 1,
+  "timestamp": "00:12:30.000",
+  "minute": 12,
+  "second": 30,
+  "type": {
+   "id": 30,
+   "name": "Pass"
+  },
+  "possession": 9,
+  "possession_team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "From Corner"
+  },
+  "team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "player": {
+   "id": 107,
+   "name": "Seven Winger"
+  },
+  "position": {
+   "id": 17,
+   "name": "Right Wing"
+  },
+  "location": [
+   120.0,
+   80.0
+  ],
+  "duration": 1.9,
+  "pass": {
+   "recipient": {
+    "id": 109,
+    "name": "Nine Forward"
+   },
+   "length": 36.2,
+   "angle": -1.9,
+   "height": {
+    "id": 3,
+    "name": "High Pass"
+   },
+   "end_location": [
+    108.3,
+    45.7
+   ],
+   "body_part": {
+    "id": 40,
+    "name": "Right Foot"
+   },
+   "type": {
+    "id": 61,
+    "name": "Corner"
+   },
+   "cross": true,
+   "shot_assist": true,
+   "inswinging": true,
+   "assisted_shot_id": "00000000-0000-4000-8000-000000000009"
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000009",
+  "index": 9,
+  "period": 1,
+  "timestamp": "00:12:32.100",
+  "minute": 12,
+  "second": 32,
+  "type": {
+   "id": 16,
+   "name": "Shot"
+  },
+  "possession": 9,
+  "possession_team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "From Corner"
+  },
+  "team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "player": {
+   "id": 109,
+   "name": "Nine Forward"
+  },
+  "position": {
+   "id": 23,
+   "name": "Center Forward"
+  },
+  "location": [
+   108.3,
+   45.7
+  ],
+  "duration": 0.4,
+  "under_pressure": true,
+  "shot": {
+   "statsbomb_xg": 0.137,
+   "end_location": [
+    118.4,
+    41.9,
+    1.3
+   ],
+   "key_pass_id": "00000000-0000-4000-8000-000000000008",
+   "first_time": true,
+   "body_part": {
+    "id": 37,
+    "name": "Head"
+   },
+   "type": {
+    "id": 87,
+    "name": "Open Play"
+   },
+   "technique": {
+    "id": 93,
+    "name": "Normal"
+   },
+   "outcome": {
+    "id": 100,
+    "name": "Saved"
+   },
+   "freeze_frame": [
+    {
+     "location": [
+      119.0,
+      40.5
+     ],
+     "player": {
+      "id": 201,
+      "name": "Bruno Sample"
+     },
+     "position": {
+      "id": 1,
+      "name": "Goalkeeper"
+     },
+     "teammate": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000010",
+  "index": 10,
+  "period": 1,
+  "timestamp": "00:30:04.800",
+  "minute": 30,
+  "second": 4,
+  "type": {
+   "id": 22,
+   "name": "Foul Committed"
+  },
+  "possession": 15,
+  "possession_team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "Regular Play"
+  },
+  "team": {
+   "id": 9002,
+   "name": "Riverside"
+  },
+  "player": {
+   "id": 206,
+   "name": "Six Holder"
+  },
+  "position": {
+   "id": 10,
+   "name": "Center Defensive Midfield"
+  },
+  "location": [
+   52.1,
+   30.0
+  ],
+  "duration": 0.0,
+  "foul_committed": {
+   "card": {
+    "id": 7,
+    "name": "Yellow Card"
+   },
+   "advantage": true
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000011",
+  "index": 11,
+  "period": 2,
+  "timestamp": "00:15:00.000",
+  "minute": 60,
+  "second": 0,
+  "type": {
+   "id": 19,
+   "name": "Substitution"
+  },
+  "possession": 30,
+  "possession_team": {
+   "id": 9002,
+   "name": "Riverside"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "Regular Play"
+  },
+  "team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "player": {
+   "id": 107,
+   "name": "Seven Winger"
+  },
+  "position": {
+   "id": 17,
+   "name": "Right Wing"
+  },
+  "duration": 0.0,
+  "substitution": {
+   "outcome": {
+    "id": 103,
+    "name": "Tactical"
+   },
+   "replacement": {
+    "id": 114,
+    "name": "Fourteen Sub"
+   }
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000012",
+  "index": 12,
+  "period": 2,
+  "timestamp": "00:26:15.300",
+  "minute": 71,
+  "second": 15,
+  "type": {
+   "id": 20,
+   "name": "Own Goal Against"
+  },
+  "possession": 36,
+  "possession_team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "Regular Play"
+  },
+  "team": {
+   "id": 9002,
+   "name": "Riverside"
+  },
+  "player": {
+   "id": 204,
+   "name": "Four Stopper"
+  },
+  "position": {
+   "id": 3,
+   "name": "Right Center Back"
+  },
+  "location": [
+   4.2,
+   38.0
+  ],
+  "duration": 0.0
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000013",
+  "index": 13,
+  "period": 2,
+  "timestamp": "00:26:15.300",
+  "minute": 71,
+  "second": 15,
+  "type": {
+   "id": 25,
+   "name": "Own Goal For"
+  },
+  "possession": 36,
+  "possession_team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "Regular Play"
+  },
+  "team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "location": [
+   115.8,
+   42.0
+  ],
+  "duration": 0.0
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000014",
+  "index": 14,
+  "period": 2,
+  "timestamp": "00:48:40.000",
+  "minute": 93,
+  "second": 40,
+  "type": {
+   "id": 34,
+   "name": "Half End"
+  },
+  "possession": 60,
+  "possession_team": {
+   "id": 9002,
+   "name": "Riverside"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "Regular Play"
+  },
+  "team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "duration": 0.0
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000015",
+  "index": 15,
+  "period": 5,
+  "timestamp": "00:00:30.000",
+  "minute": 120,
+  "second": 0,
+  "type": {
+   "id": 16,
+   "name": "Shot"
+  },
+  "possession": 61,
+  "possession_team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "Other"
+  },
+  "team": {
+   "id": 9001,
+   "name": "Northfield"
+  },
+  "player": {
+   "id": 109,
+   "name": "Nine Forward"
+  },
+  "position": {
+   "id": 23,
+   "name": "Center Forward"
+  },
+  "location": [
+   108.1,
+   40.1
+  ],
+  "duration": 0.5,
+  "shot": {
+   "statsbomb_xg": 0.7835,
+   "end_location": [
+    120.0,
+    37.2,
+    0.4
+   ],
+   "body_part": {
+    "id": 40,
+    "name": "Right Foot"
+   },
+   "type": {
+    "id": 88,
+    "name": "Penalty"
+   },
+   "technique": {
+    "id": 93,
+    "name": "Normal"
+   },
+   "outcome": {
+    "id": 97,
+    "name": "Goal"
+   }
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000016",
+  "index": 16,
+  "period": 5,
+  "timestamp": "00:01:25.000",
+  "minute": 120,
+  "second": 0,
+  "type": {
+   "id": 16,
+   "name": "Shot"
+  },
+  "possession": 62,
+  "possession_team": {
+   "id": 9002,
+   "name": "Riverside"
+  },
+  "play_pattern": {
+   "id": 1,
+   "name": "Other"
+  },
+  "team": {
+   "id": 9002,
+   "name": "Riverside"
+  },
+  "player": {
+   "id": 209,
+   "name": "Nine Striker"
+  },
+  "position": {
+   "id": 23,
+   "name": "Center Forward"
+  },
+  "location": [
+   108.1,
+   40.1
+  ],
+  "duration": 0.5,
+  "shot": {
+   "statsbomb_xg": 0.7835,
+   "end_location": [
+    120.0,
+    43.0,
+    0.6
+   ],
+   "body_part": {
+    "id": 38,
+    "name": "Left Foot"
+   },
+   "type": {
+    "id": 88,
+    "name": "Penalty"
+   },
+   "technique": {
+    "id": 93,
+    "name": "Normal"
+   },
+   "outcome": {
+    "id": 100,
+    "name": "Saved"
+   }
+  }
+ }
+]

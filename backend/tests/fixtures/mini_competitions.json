@@ -1,0 +1,12 @@
+[
+ {
+  "competition_id": 999,
+  "season_id": 1,
+  "country_name": "Testland",
+  "competition_name": "Test Cup",
+  "competition_gender": "male",
+  "competition_youth": false,
+  "competition_international": false,
+  "season_name": "2030"
+ }
+]
