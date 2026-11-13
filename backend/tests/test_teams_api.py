@@ -49,6 +49,7 @@ def test_mini_endpoints_all_answer(mini_ingested, client):
     assert players["attributes_note"] == ATTRIBUTES_NOTE
     assert {p["player_id"] for p in players["players"]} == {101, 107, 108, 109, 114}
     assert all(p["attributes"] is None and p["low_minutes"] for p in players["players"])
+    assert players["attributes_available"] is False and players["attributes_reason"]
 
     for name in ("shots", "pressure_grid", "pass_network", "entries", "formations"):
         r = client.get(f"/api/teams/9001/charts/{name}?{MINI_Q}")
@@ -189,7 +190,7 @@ def test_euro_players_and_charts(euro, client):
     assert players["attributes_note"] == ATTRIBUTES_NOTE
     assert [a["label"] for a in players["attributes"]] == [
         "Threat", "Creativity", "Progression", "Pressing", "Ball winning", "Retention"]
-    assert len(players["players"]) >= 20
+    assert len(players["players"]) >= 20 and players["attributes_available"] is True
 
     shots = client.get(f"/api/teams/772/charts/shots?{EURO_Q}&side=against").json()
     assert shots and all(s["team_id"] != 772 for s in shots)

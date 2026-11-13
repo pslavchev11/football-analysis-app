@@ -83,7 +83,28 @@ data/
 | `GET /api/competitions/{cid}/{sid}/matches?team_id=` | matches, newest first |
 | `GET /api/matches/{match_id}` | the match plus the lineups of players who appeared |
 | `GET /api/matches/{match_id}/events?types=&team_id=&period=&limit=` | events ordered by `idx` |
-| `POST /api/admin/refresh` | re-reads what is on disk |
+| `GET /api/matches/{match_id}/summary?max_period=` | both teams' metrics for that match and the xG timeline (`max_period=1` is halftime) |
+| `POST /api/admin/refresh` | re-reads what is on disk and clears the cached baselines |
+
+### Opponent analysis
+
+Every team endpoint takes `competition_id` and `season_id` (required) and the sample filters
+`last_n`, `venue` (`home`/`away`) and `max_period` (1 = first halves only, 2 = regulation, 4 = all).
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/teams/{team_id}/profile` | about 20 metrics, each with the competition mean, sd, z-score and rank, plus the sample and its confidence |
+| `GET /api/teams/{team_id}/findings` | rule-based statements with stable IDs (`F01`...), severity, implication and the chart that proves each |
+| `GET /api/teams/{team_id}/players` | minutes, per-90 output and six 1 to 20 attributes (percentiles by position, not scouting grades) |
+| `GET /api/teams/{team_id}/charts/{name}` | `shots` (`side=for\|against`), `pressure_grid`, `pass_network`, `entries`, `formations` |
+| `GET /api/teams/{team_id}/report` | the findings arranged into a game plan; it adds no claims of its own |
+
+```
+curl -s "localhost:8000/api/teams/768/findings?competition_id=55&season_id=282"
+```
+
+In a single-club dataset there is no league average: `baseline.valid` is `false`, metrics come
+without z-scores, and only the findings that need no baseline are returned.
 
 ## Tests
 

@@ -11,6 +11,8 @@ backend/scoutiq/
   config.py     paths (read as config.X so tests can repoint them)
   store.py      in-memory DuckDB with views over Parquet
   ingest/       StatsBomb JSON -> Parquet (the only writer of data/parquet)
+  analytics/    scope prelude, team metrics, baseline, players, charts, profile
+  findings/     rule table, pure engine, deterministic report
   api/          FastAPI app, routers under /api
 backend/tests/  offline tests on synthetic fixtures + `data`-marked tests on real Euro 2024
 data/           gitignored: raw/statsbomb (downloaded JSON), parquet/
@@ -47,6 +49,28 @@ data/           gitignored: raw/statsbomb (downloaded JSON), parquet/
   `backend/tests/fixtures` are synthetic and hand-authored.
 - The stack uses current majors (DuckDB 2, PyArrow 26, FastAPI 0.162, pydantic 2.14, pytest 9).
   Read the current docs instead of downgrading to match memory.
+
+## Analytics rules
+
+- **Analytics SQL starts from `scope.prelude()` and reads `ev`, never `events`.** `ev` is already
+  limited to the sample and to `period <= max_period`, never holds period 5, and carries `t_abs`
+  (continuous seconds since kick-off). Use `scope.query(scope, sql)`.
+- Per-90 values divide by real minutes (`match_len.match_min`), never by `matches * 90`.
+- Team xG metrics are non-penalty. Goals keep penalties and own goals so they match the scoreline.
+- PPDA: the opponent's build-up passes are `x <= 72` in their rows; the pressing team's defensive
+  actions in that same zone are `x >= 48` in its own rows. Both sides with `x <= 72` looks plausible
+  and is wrong.
+- `play_pattern` describes the possession, not the shot. Set-piece shots come from
+  `setpieces.SET_PIECE_CTES` (15-second window), nowhere else.
+- The baseline is cached per `(competition_id, season_id, max_period)` and includes the focus team;
+  do not turn it into leave-one-out. It is invalid for `single_team` coverage or fewer than 8 teams;
+  then there are no z-scores, no ranks and no player attributes.
+- `findings/engine.py` is pure (profile dict in, findings out) and tested offline. A new rule needs an
+  entry in `findings/rules.py`, a stable new ID (never reuse or renumber), a report section, and a
+  threshold test. Every number in a finding must come from the profile, chart or player payloads.
+- The report only arranges findings' `implication` strings. It never adds a claim.
+- The API returns `null` for a metric with a zero denominator; never 0 and never NaN.
+- "Pass share" is a pass-count proxy. Do not label it possession.
 
 ## Working here
 

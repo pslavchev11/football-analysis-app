@@ -157,13 +157,19 @@ def competition_attributes(baseline_scope: Scope) -> dict[int, dict]:
     return {pid: rate(p, groups[p["position_group"]]) for pid, p in eligible.items()}
 
 
-def player_table(scope_for_team: Scope, baseline_scope: Scope) -> list[dict]:
+def player_table(scope_for_team: Scope, baseline_scope: Scope | None) -> list[dict]:
     """The team's players in the sample. Output (minutes, per-90s) follows the sample; attributes
-    describe the player over the whole baseline scope so they do not jump around with the sample."""
-    attributes = competition_attributes(baseline_scope)
+    describe the player over the whole baseline scope so they do not jump around with the sample.
+
+    Pass ``baseline_scope=None`` when there is no meaningful peer group (a single-club dataset:
+    the "peers" would be opponents rated on their two matches against that club). Nobody gets
+    attributes then, and ``low_minutes`` falls back to the minutes in the sample.
+    """
+    attributes = competition_attributes(baseline_scope) if baseline_scope else {}
     table = []
     for p in player_stats(scope_for_team):
         rated = attributes.get(p["player_id"])
+        low_minutes = rated is None if baseline_scope else p["mins"] < MIN_ATTRIBUTE_MINUTES
         table.append({
             "player_id": p["player_id"], "display_name": p["display_name"],
             "jersey_number": p["jersey_number"], "position": p["position"],
@@ -172,6 +178,6 @@ def player_table(scope_for_team: Scope, baseline_scope: Scope) -> list[dict]:
             "per90": {key: p[f"{key}_p90"] for key in _PER90},
             "totals": {"npxg": p["npxg"], "xa": p["xa"]},
             "pass_completion": p["pass_completion"],
-            "attributes": rated, "low_minutes": rated is None,
+            "attributes": rated, "low_minutes": low_minutes,
         })
     return table

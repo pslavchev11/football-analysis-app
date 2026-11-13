@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ...analytics import charts
+from ...analytics.baseline import get_baseline
 from ...analytics.players import ATTRIBUTES, ATTRIBUTES_NOTE, player_table
 from ...analytics.profile import build_profile
 from ...analytics.scope import Scope, competition_scope, team_scope
@@ -45,7 +46,9 @@ def _profile(s: Sample) -> dict:
 
 def _players(s: Sample) -> list[dict]:
     # Attributes describe the player over the whole competition-season, whatever the sample is.
-    return player_table(s.scope, competition_scope(s.scope.competition_id, s.scope.season_id))
+    # Where there is no league to compare against, there are no attributes either.
+    cid, sid = s.scope.competition_id, s.scope.season_id
+    return player_table(s.scope, competition_scope(cid, sid) if get_baseline(cid, sid).valid else None)
 
 
 def _findings(s: Sample, profile: dict) -> list[Finding]:
@@ -64,8 +67,11 @@ def get_findings(s: Sample = Depends(sample)) -> list[dict]:
 
 @router.get("/teams/{team_id}/players")
 def get_players(s: Sample = Depends(sample)) -> dict:
+    baseline = get_baseline(s.scope.competition_id, s.scope.season_id)
     return {
         "attributes_note": ATTRIBUTES_NOTE,
+        "attributes_available": baseline.valid,
+        "attributes_reason": baseline.reason,
         "attributes": [{"key": key, "label": label} for key, label, _ in ATTRIBUTES],
         "players": _players(s),
     }
