@@ -15,6 +15,12 @@ backend/scoutiq/
   findings/     rule table, pure engine, deterministic report
   api/          FastAPI app, routers under /api
 backend/tests/  offline tests on synthetic fixtures + `data`-marked tests on real Euro 2024
+frontend/src/
+  styles/tokens.css   the design tokens (the only place colours and sizes are defined)
+  lib/                pitch geometry, formatting, sorting, API types; unit-tested
+  components/         shell/ (frame), ui/ (primitives), pitch/ (Pitch and its layers)
+  pages/              route components; Kit.tsx is the kitchen sink at /kit
+  fixtures/kit.ts     real Euro 2024 values for the kit
 data/           gitignored: raw/statsbomb (downloaded JSON), parquet/
 ```
 
@@ -71,6 +77,49 @@ data/           gitignored: raw/statsbomb (downloaded JSON), parquet/
 - The report only arranges findings' `implication` strings. It never adds a claim.
 - The API returns `null` for a metric with a zero denominator; never 0 and never NaN.
 - "Pass share" is a pass-count proxy. Do not label it possession.
+
+## Frontend and design rules
+
+`frontend/` is a Vite + React + TypeScript SPA styled with Tailwind 4. `DESIGN.md` is the design
+system and `PRODUCT.md` the product context; read both before any UI work. `/kit` (dev only) shows
+every primitive on real Euro 2024 values.
+
+- **Screens are assembled from `components/shell`, `components/ui` and `components/pitch`.** Add a
+  primitive (and show it in `pages/Kit.tsx`) rather than styling one-off markup in a page.
+- **Tokens only.** All colours, sizes and radii come from `frontend/src/styles/tokens.css`, which
+  removes Tailwind's stock palette, type ramp and radii. No hex, `oklch()` or pixel font size in a
+  component; the only literals are SVG geometry in `components/pitch`. Token names are final.
+- No data fetching inside `ui/` or `pitch/`. Props mirror the API shapes in `lib/types.ts`.
+- Named exports for components; default exports for pages only.
+- Every comparable number uses the `num` utility. 12px is the smallest text. One breakpoint, `desk`.
+- **Pitch orientation is fixed.** Horizontal: attack left to right, the attacking team's left wing
+  at the top. Vertical: attack bottom to top, left wing on the left. Map coordinates only through
+  `lib/pitch.ts`; markings are in StatsBomb units, not metres.
+- Kit fixtures (`fixtures/kit.ts`) are real values read from the local API. Never invent numbers.
+- There is no `tailwind.config.js` or PostCSS config: tokens are `@theme` in CSS, custom utilities
+  use `@utility`. The stack is Vite 8, React 19, TypeScript 7, Tailwind 4, react-router 8, vitest 5;
+  read current docs instead of downgrading.
+
+Two design tools govern UI work. Precedence: `DESIGN.md`, then Impeccable's detector, then Taste
+Skill defaults. Start every UI session with:
+
+```
+/design-taste-frontend-v1
+Dials for this project: DESIGN_VARIANCE 3, MOTION_INTENSITY 3, VISUAL_DENSITY 8.
+Project overrides (these win over the skill's defaults): stack is Vite + React SPA, not Next.js/RSC;
+fonts are Archivo Variable and JetBrains Mono Variable; the app shell is full-width (no max-w container);
+skill sections 4, 8 and 9 (magnetic physics, creative arsenal, motion-engine bento) do not apply;
+all colours, sizes and radii come from frontend/src/styles/tokens.css and DESIGN.md.
+```
+
+Use the classic `design-taste-frontend-v1` only. Never install `design-taste-frontend` (v2): it is
+a website builder whose Stop hook blocks completion on rules this app must break. Do not run
+`/impeccable init`; `PRODUCT.md` already answers its interview.
+
+**Definition of done for any UI change:** `npm run build`, `npm test`, and `make design-check` all
+pass; no literal colours or font sizes in components. `make design-check` needs `make web` running;
+the only pre-approved detector ignores are the pitch SVG (`shape-assembled-illustration`: it is a
+data graphic) and `LiveDot` (`pulsing-dot`: tied to live data).
 
 ## Working here
 
