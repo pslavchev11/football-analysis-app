@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from scoutiq import config, store
+from scoutiq import analytics, config, store
 
 FIXTURES = Path(__file__).parent / "fixtures"
 MINI = (999, 1)  # synthetic competition-season
@@ -26,6 +26,14 @@ def pytest_collection_modifyitems(items):
     for item in items:
         if "data" in item.keywords:
             item.add_marker(skip)
+
+
+@pytest.fixture(autouse=True)
+def _fresh_analytics_caches():
+    """Baselines and player ratings are cached per competition-season; tests swap the data dir."""
+    analytics.clear_caches()
+    yield
+    analytics.clear_caches()
 
 
 @pytest.fixture

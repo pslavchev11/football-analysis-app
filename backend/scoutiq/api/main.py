@@ -4,8 +4,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
 
-from .. import store
-from .routers import catalog, matches
+from .. import analytics, store
+from .routers import catalog, matches, teams
 
 
 @asynccontextmanager
@@ -33,8 +33,9 @@ def health() -> dict:
 def refresh() -> dict:
     """Pick up a new ingest without restarting the server."""
     store.refresh_views()
+    analytics.clear_caches()  # baselines and player ratings were computed from the old Parquet
     return _health()
 
 
-for router in (core, catalog.router, matches.router):
+for router in (core, catalog.router, matches.router, teams.router):
     app.include_router(router, prefix="/api")
