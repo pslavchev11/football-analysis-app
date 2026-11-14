@@ -52,6 +52,7 @@ web-test:
 
 # Needs `make web` running in another terminal and Chrome or Edge installed: the URL scan is the
 # real check, the source scan is regex only. Exit 0 is clean, 2 means findings, 1 means a target
-# could not be scanned (which is a failure, not a pass).
+# could not be scanned (which is a failure, not a pass). Runs from the repo root on purpose: the
+# detector reads .impeccable/config.json and DESIGN.md from the working directory.
 design-check:
-	cd frontend && npx impeccable detect src/ && npx impeccable detect http://localhost:5173/kit
+	npx -y impeccable detect frontend/src/ && npx -y impeccable detect http://localhost:5173/kit

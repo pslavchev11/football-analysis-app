@@ -1,0 +1,18 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "frontend/src/components/ui/LiveDot.tsx",
+          "http://localhost:5173/kit"
+        ],
+        "createdAt": "2026-11-14T19:37:02.737Z",
+        "reason": "Plan E9(b): LiveDot is the one sanctioned pulse; it animates only while live is true (real match state), is motion-safe, and always carries a text label"
+      }
+    ]
+  }
+}

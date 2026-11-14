@@ -11,3 +11,12 @@ __pycache__/
 .env
 *.duckdb
 .idea/
+
+# Impeccable: the platform engine binary is re-downloaded by the launcher (checksummed),
+# and per-developer config, caches and hook state stay local.
+.claude/skills/impeccable/scripts/bin/
+.claude/settings.local.json
+.impeccable/config.local.json
+.impeccable/cache/
+.impeccable/hook/
+.impeccable/live/
