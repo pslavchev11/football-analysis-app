@@ -297,6 +297,19 @@ export default function Kit() {
           ))}
           <FindingRow finding={GEORGIA_LAST_2_FINDING} matches={2} onSelect={setSelected} />
         </div>
+        <p className="mt-4 mb-1 text-sm text-ink-2">Compact, for the 22rem findings rail. The selected row is raised.</p>
+        <div className="w-88 border-t border-line">
+          {FINDINGS.slice(0, 2).map((finding) => (
+            <FindingRow
+              key={finding.id}
+              finding={finding}
+              matches={SPAIN_SAMPLE.matches}
+              onSelect={setSelected}
+              selected={selected?.id === finding.id}
+              compact
+            />
+          ))}
+        </div>
         <p aria-live="polite" className="mt-2 text-sm text-ink-3">
           {selected
             ? `${selected.id} is proved by the ${selected.evidence.chart.replace('_', ' ')} chart.`

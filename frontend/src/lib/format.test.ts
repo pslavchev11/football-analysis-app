@@ -45,5 +45,11 @@ describe('positionAbbr', () => {
     expect(positionAbbr('Left Center Back')).toBe('LCB')
     expect(positionAbbr('Right Wing')).toBe('RW')
     expect(positionAbbr('Goalkeeper')).toBe('GK')
+    expect(positionAbbr('Center Defensive Midfield')).toBe('CDM')
+    expect(positionAbbr('Right Wing Back')).toBe('RWB')
+  })
+
+  it('falls back to initials for names outside the map', () => {
+    expect(positionAbbr('Left Inverted Wing Back')).toBe('LIWB')
   })
 })

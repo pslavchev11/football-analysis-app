@@ -42,3 +42,12 @@ export function binIndex(x: number, y: number, cols: number, rows: number): numb
   const row = clamp((y / PITCH.width) * rows, rows)
   return row * cols + col
 }
+
+/**
+ * A shot conceded, seen from the scouted team's own goal. Shots "against" arrive in the shooter's
+ * frame (shooter attacks toward x = 120, y = 0 is the shooter's left). Rotating 180 degrees puts
+ * them on the half the scouted team defends, with y = 0 the scouted team's own left.
+ */
+export function toDefensiveFrame(x: number, y: number): [number, number] {
+  return [PITCH.length - x, PITCH.width - y]
+}

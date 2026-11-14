@@ -8,8 +8,8 @@ const PAD = 2
 
 type PitchProps = {
   orientation?: Orientation
-  /** `attacking` crops to the attacking half, x 60..120. */
-  half?: 'attacking' | 'full'
+  /** `attacking` crops to x 60..120, `defending` to x 0..60 (the half the scouted team defends). */
+  half?: 'attacking' | 'defending' | 'full'
   /** Says what is plotted, e.g. "Spain shots, final against England". */
   'aria-label': string
   /** Layers: ShotLayer, HeatGridLayer, NetworkLayer, ZoneLayer. Drawn over the markings. */
@@ -27,14 +27,17 @@ type PitchProps = {
 export function Pitch({ orientation = 'horizontal', half = 'full', 'aria-label': ariaLabel, children }: PitchProps) {
   const svg = useRef<SVGSVGElement>(null)
   const horizontal = orientation === 'horizontal'
-  const fromX = half === 'attacking' ? PITCH.length / 2 : 0
-  const shown = PITCH.length - fromX
+  const attacking = half === 'attacking'
+  const defending = half === 'defending'
+  const fromX = attacking ? PITCH.length / 2 : 0
+  const shown = half === 'full' ? PITCH.length : PITCH.length / 2
 
-  // The crop edge of an attacking-half view is the halfway line, so it gets no padding.
-  const padStart = half === 'attacking' ? 0.5 : PAD
+  // The crop edge of a half view is the halfway line, so it gets little padding.
+  const padStart = attacking ? 0.5 : PAD
+  const padEnd = defending ? 0.5 : PAD
   const box = horizontal
-    ? { x: fromX - padStart, y: -PAD, w: shown + padStart + PAD, h: PITCH.width + 2 * PAD }
-    : { x: -PAD, y: -PAD, w: PITCH.width + 2 * PAD, h: shown + padStart + PAD }
+    ? { x: fromX - padStart, y: -PAD, w: shown + padStart + padEnd, h: PITCH.width + 2 * PAD }
+    : { x: -PAD, y: defending ? PITCH.length / 2 - 0.5 : -PAD, w: PITCH.width + 2 * PAD, h: shown + padStart + padEnd }
 
   const [unitsPerPx, setUnitsPerPx] = useState(0.25)
   useLayoutEffect(() => {
