@@ -117,7 +117,9 @@ a website builder whose Stop hook blocks completion on rules this app must break
 `/impeccable init`; `PRODUCT.md` already answers its interview.
 
 **Definition of done for any UI change:** `npm run build`, `npm test`, and `make design-check` all
-pass; no literal colours or font sizes in components. `make design-check` needs `make web` running;
+pass; no literal colours or font sizes in components. `make design-check` needs `make web` running and runs the
+detector from the repo root (it reads `.impeccable/config.json` from the working directory, so a run
+from `frontend/` silently drops the ignores);
 the only pre-approved detector ignores are the pitch SVG (`shape-assembled-illustration`: it is a
 data graphic) and `LiveDot` (`pulsing-dot`: tied to live data).
 
