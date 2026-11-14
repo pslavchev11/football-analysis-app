@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useCompetitions, useCompetitionTable, useFindings, useProfile } from '../../api/queries'
 import type { Finding } from '../../api/types'
+import { BaselineNotice } from '../../components/hub/BaselineNotice'
 import { FindingsRail } from '../../components/hub/FindingsRail'
 import { HubHeader } from '../../components/hub/HubHeader'
 import { QueryError } from '../../components/hub/QueryError'
@@ -103,7 +104,6 @@ export default function Hub() {
   if (error) {
     return (
       <>
-        {controls}
         <QueryError
           error={error}
           onRetry={() => {
@@ -148,6 +148,7 @@ export default function Hub() {
     <HubContext.Provider value={state}>
       {controls}
       <HubHeader profile={profile.data} />
+      {!profile.data.baseline.valid && <BaselineNotice reason={profile.data.baseline.reason} />}
       <div className="print:hidden">
         <Tabs items={HUB_TABS.map(({ id, label }) => ({ id, label }))} value={tab} onChange={changeTab} label="Opponent sections" />
       </div>

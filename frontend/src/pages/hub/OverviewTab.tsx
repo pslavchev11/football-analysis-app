@@ -8,6 +8,9 @@ import { useHub } from './context'
 import { METRIC_GROUPS } from './metricGroups'
 import { ChartSlot, TabFindings } from './shared'
 
+/** In-match shape changes listed by name; the rest are counted. */
+const SHIFTS_SHOWN = 4
+
 export default function OverviewTab() {
   const { teamId, cid, sid, sample, profile, selected } = useHub()
   const formations = useChart('formations', teamId, cid, sid, sample)
@@ -36,12 +39,13 @@ export default function OverviewTab() {
               {data.shifts.length > 0 && (
                 <p className="mt-2 text-sm text-ink-2">
                   In-match changes:{' '}
-                  {data.shifts.map((s, i) => (
+                  {data.shifts.slice(0, SHIFTS_SHOWN).map((s, i) => (
                     <span key={`${s.match_id}-${s.minute}-${i}`} className="num">
                       {i > 0 && ', '}
                       {s.from ?? '?'} to {s.to ?? '?'} ({s.minute}')
                     </span>
                   ))}
+                  {data.shifts.length > SHIFTS_SHOWN && `, and ${data.shifts.length - SHIFTS_SHOWN} more`}
                 </p>
               )}
             </ChartFigure>
@@ -50,9 +54,11 @@ export default function OverviewTab() {
         <ChartSlot query={entries}>
           {(data) => (
             <ChartFigure title="Final-third entries by lane" summary={entriesSummary(data)} chartName="entries" selected={selected}>
-              <Pitch half="attacking" aria-label={`${name} final-third entries by lane. ${entriesSummary(data)}`}>
-                <ZoneLayer left={data.left.pct} centre={data.centre.pct} right={data.right.pct} />
-              </Pitch>
+              <div className="max-w-md">
+                <Pitch half="attacking" aria-label={`${name} final-third entries by lane. ${entriesSummary(data)}`}>
+                  <ZoneLayer left={data.left.pct} centre={data.centre.pct} right={data.right.pct} />
+                </Pitch>
+              </div>
             </ChartFigure>
           )}
         </ChartSlot>

@@ -15,9 +15,9 @@ export function MetricGroup({ title, metrics, keys }: MetricGroupProps) {
   if (rows.length === 0) return null
   return (
     <section aria-label={title} className="min-w-0">
-      <h3 className="border-b border-line px-3 pt-3 pb-1.5 text-xs font-semibold tracking-[0.04em] text-ink-2 uppercase">
+      <h2 className="border-b border-line px-3 pt-3 pb-1.5 text-xs font-semibold tracking-[0.04em] text-ink-2 uppercase">
         {title}
-      </h3>
+      </h2>
       {rows.map((metric) => (
         <MetricRow key={metric.key} metric={metric} />
       ))}

@@ -57,7 +57,9 @@ export function networkSummary(network: PassNetwork): string {
 
 export function formationsSummary(data: Formations): string {
   if (data.formations.length === 0) return 'No starting formations recorded in this sample.'
-  const starts = data.formations.map((f) => `${f.formation ?? 'unknown'} ${f.starts}`).join(', ')
+  const starts = data.formations
+    .map((f) => `${f.formation ?? 'unknown'} (${f.starts} ${f.starts === 1 ? 'start' : 'starts'})`)
+    .join(', ')
   const shifts = data.shifts.length
   return `Starting formations: ${starts}. ${shifts === 0 ? 'No' : shifts} in-match ${shifts === 1 ? 'change' : 'changes'} of shape.`
 }

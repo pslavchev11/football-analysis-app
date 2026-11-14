@@ -42,9 +42,11 @@ export function ShotMaps({ setPieces = false }: { setPieces?: boolean }) {
               chartParams={{ side: 'for', set_piece: setPieces }}
               selected={selected}
             >
-              <Pitch half="attacking" aria-label={`${name} ${what}, attacking half. ${summary}`}>
-                <ShotLayer shots={nonPenalty(shots)} tone="accent" />
-              </Pitch>
+              <div className="max-w-md">
+                <Pitch half="attacking" aria-label={`${name} ${what}, attacking half. ${summary}`}>
+                  <ShotLayer shots={nonPenalty(shots)} tone="accent" />
+                </Pitch>
+              </div>
             </ChartFigure>
           )
         }}
@@ -61,9 +63,11 @@ export function ShotMaps({ setPieces = false }: { setPieces?: boolean }) {
               chartParams={{ side: 'against', set_piece: setPieces }}
               selected={selected}
             >
-              <Pitch half="defending" aria-label={`${what} conceded by ${name}, defending half. ${summary}`}>
-                <ShotLayer shots={flip(nonPenalty(shots))} tone="series-2" />
-              </Pitch>
+              <div className="max-w-md">
+                <Pitch half="defending" aria-label={`${what} conceded by ${name}, defending half. ${summary}`}>
+                  <ShotLayer shots={flip(nonPenalty(shots))} tone="series-2" />
+                </Pitch>
+              </div>
             </ChartFigure>
           )
         }}

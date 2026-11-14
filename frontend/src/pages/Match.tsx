@@ -28,6 +28,17 @@ function teamShots(shots: MatchShot[], teamId: number, names: Map<number, string
     }))
 }
 
+/** "1–1 (5–3 pens)": the score large, the qualifier beneath it at body size. */
+function ScoreLine({ score }: { score: string }) {
+  const [main, qualifier] = score.split(' (')
+  return (
+    <div className="text-center whitespace-nowrap">
+      <div className="num text-3xl text-ink">{main}</div>
+      {qualifier && <div className="num text-sm text-ink-2">({qualifier}</div>}
+    </div>
+  )
+}
+
 function Header({ match }: { match: MatchDetail }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-b border-line px-4 py-4">
@@ -38,7 +49,7 @@ function Header({ match }: { match: MatchDetail }) {
           </h1>
           <TeamBadge teamId={match.home.id} name={match.home.name} size={40} />
         </div>
-        <div className="num text-3xl whitespace-nowrap text-ink">{formatScore(match)}</div>
+        <ScoreLine score={formatScore(match)} />
         <div className="flex min-w-0 items-center gap-3">
           <TeamBadge teamId={match.away.id} name={match.away.name} size={40} />
           <p title={match.away.name} className="display truncate text-2xl">
@@ -175,9 +186,11 @@ export default function Match() {
           const text = shotsSummary(list, 'shots')
           return (
             <ChartFigure key={team.id} title={`${team.name} shots`} summary={text} chartName="shots">
-              <Pitch half="attacking" aria-label={`${team.name} shots. ${text}`}>
-                <ShotLayer shots={nonPenalty(list)} tone={tone} />
-              </Pitch>
+              <div className="max-w-md">
+                <Pitch half="attacking" aria-label={`${team.name} shots. ${text}`}>
+                  <ShotLayer shots={nonPenalty(list)} tone={tone} />
+                </Pitch>
+              </div>
             </ChartFigure>
           )
         })}
