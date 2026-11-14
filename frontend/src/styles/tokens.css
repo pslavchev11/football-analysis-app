@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* The whole design system. Every token here is declared in DESIGN.md; components use the
+   utilities these generate and never a literal colour, radius or font size. */
+@theme {
+  /* Tailwind's stock palette, type ramp, radii and breakpoints are removed so that only the
+     tokens below exist: `bg-blue-500` or `text-4xl` fail to compile instead of drifting in. */
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --breakpoint-*: initial;
+
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", monospace;
+
+  /* surfaces: green-black, the pitch at night */
+  --color-ground: oklch(0.17 0.015 165);       /* #09120e  app background */
+  --color-panel: oklch(0.21 0.017 165);        /* #111b16  rail, table header */
+  --color-raised: oklch(0.25 0.018 165);       /* #1a241f  hover, selected row, inputs */
+  --color-line: oklch(0.33 0.018 165);         /* #2d3833  1px dividers */
+  --color-line-strong: oklch(0.54 0.018 165);  /* #65726c  control borders: 3:1 on ground, panel, raised */
+
+  /* text */
+  --color-ink: oklch(0.96 0.008 165);          /* #edf4f0 */
+  --color-ink-2: oklch(0.80 0.012 165);        /* #b7c0bc  secondary */
+  --color-ink-3: oklch(0.68 0.014 165);        /* #919b96  tertiary, labels */
+
+  /* the one accent, and its text colour */
+  --color-accent: oklch(0.88 0.19 125);        /* #bbec4c  volt */
+  --color-accent-ink: oklch(0.20 0.04 125);    /* #121904 */
+
+  /* data and state */
+  --color-series-2: oklch(0.76 0.14 55);       /* #f49752  the other team / comparison */
+  --color-bad: oklch(0.70 0.17 25);            /* #f66d67  errors, red cards, weaknesses */
+  --color-warn: oklch(0.83 0.14 85);           /* #f1bf4e  cautions, yellow cards, low confidence */
+
+  /* pitch */
+  --color-pitch: oklch(0.27 0.035 155);        /* #182c1f */
+  --color-pitch-line: oklch(0.55 0.03 155);    /* #64776a */
+
+  /* type ramp: 12 13 14 16 20 28 40 */
+  --text-xs: 0.75rem;      --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;    --text-sm--line-height: 1.125rem;
+  --text-base: 0.875rem;   --text-base--line-height: 1.25rem;
+  --text-lg: 1rem;         --text-lg--line-height: 1.5rem;
+  --text-xl: 1.25rem;      --text-xl--line-height: 1.5rem;
+  --text-2xl: 1.75rem;     --text-2xl--line-height: 2rem;
+  --text-3xl: 2.5rem;      --text-3xl--line-height: 2.5rem;
+
+  /* radii: sharp */
+  --radius-none: 0;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* The one breakpoint. The rail is full-width from 1025px up, so a 1024px window gets the
+     icons-only rail. */
+  --breakpoint-desk: 64.0625rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  body { background: var(--color-ground); color: var(--color-ink);
+         font-family: var(--font-sans); font-size: var(--text-base); line-height: 1.25rem; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    /* iteration-count matters: a 0.01ms animation that still loops forever is a strobe */
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+                             transition-duration: 0.01ms !important; }
+  }
+}
+
+@utility display { font-stretch: 75%; font-weight: 700; letter-spacing: 0; }
+@utility num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* TeamBadge ground: one fixed lightness and chroma, hue from the team id (set as --team-hue).
+   Derived, so it is not a named colour token; ink text on it is at least 6:1 at every hue. */
+@utility team-hue { background-color: oklch(0.42 0.07 var(--team-hue, 165)); }

@@ -4,8 +4,9 @@ A local-first opponent-analysis workstation for football coaches and analysts. I
 opponent from event data, shows the evidence behind every claim, and follows a match day.
 Everything runs on localhost.
 
-**Status:** the data foundation is in place: ingest of StatsBomb open data into Parquet, and a
-read API over it. Analytics, findings, the UI and the live match centre come next.
+**Status:** the data foundation, the analytics and findings API, and the design system (tokens,
+app shell, primitives, the pitch) are in place. The opponent screens and the live match centre
+come next.
 
 ## Quick start
 
@@ -105,6 +106,56 @@ curl -s "localhost:8000/api/teams/768/findings?competition_id=55&season_id=282"
 
 In a single-club dataset there is no league average: `baseline.valid` is `false`, metrics come
 without z-scores, and only the findings that need no baseline are returned.
+
+## Frontend
+
+Requires Node 22 or newer. The dev server runs on <http://localhost:5173> and proxies `/api` to
+the backend on port 8000.
+
+| Task | With make | Without (from `frontend/`) |
+|---|---|---|
+| install | `make web-setup` | `npm install` |
+| dev server | `make web` | `npm run dev` |
+| production build | `make web-build` | `npm run build` |
+| tests and lint | `make web-test` | `npm test` then `npm run lint` |
+
+<http://localhost:5173/kit> (dev only) shows every primitive on real Euro 2024 values.
+
+## Design
+
+`DESIGN.md` is the design system (tokens, type, density, components, pitch orientation) and
+`PRODUCT.md` is the product context. Read both before any UI work. Two tools are installed in
+`.claude/skills` and are used the same way every time:
+
+- **Taste Skill v1** is opt-in and must be called by name at the start of a UI session:
+
+  ```
+  /design-taste-frontend-v1
+  Dials for this project: DESIGN_VARIANCE 3, MOTION_INTENSITY 3, VISUAL_DENSITY 8.
+  Project overrides (these win over the skill's defaults): stack is Vite + React SPA, not Next.js/RSC;
+  fonts are Archivo Variable and JetBrains Mono Variable; the app shell is full-width (no max-w container);
+  skill sections 4, 8 and 9 (magnetic physics, creative arsenal, motion-engine bento) do not apply;
+  all colours, sizes and radii come from frontend/src/styles/tokens.css and DESIGN.md.
+  ```
+
+  Use the classic v1 only. The current `design-taste-frontend` release is a website builder and
+  must not be installed here.
+
+- **Impeccable** provides `/impeccable critique`, `/impeccable audit` and a deterministic detector.
+  With the dev server running, check a UI change with `make design-check`, or without make, from
+  the **repo root** (the detector reads `.impeccable/config.json` and `DESIGN.md` from the working
+  directory):
+
+  ```
+  npx -y impeccable detect frontend/src/
+  npx -y impeccable detect http://localhost:5173/kit
+  ```
+
+  Exit code 0 is clean, 2 means findings, 1 means a target could not be scanned. The source scan is
+  regex only; the URL scan is the real check and needs Chrome or Edge. Detector exceptions live in
+  `.impeccable/config.json`, each with a written reason.
+
+A UI change is done when `npm run build`, `npm test` and the design check all pass.
 
 ## Tests
 
