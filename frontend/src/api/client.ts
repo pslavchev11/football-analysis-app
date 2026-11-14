@@ -18,26 +18,26 @@ function toQuery(params: Params | undefined): string {
   return text ? `?${text}` : ''
 }
 
+export const UNREACHABLE = 'Cannot reach the ScoutIQ API on port 8000. Start it with make api.'
+
 async function request<T>(method: 'GET' | 'POST', path: string, params?: Params): Promise<T> {
   let response: Response
   try {
     response = await fetch(`/api${path}${toQuery(params)}`, { method })
   } catch {
-    // status 0: the server never answered (it is not running, or the proxy has nothing to reach)
-    throw new ApiError(0, 'Cannot reach the ScoutIQ API on port 8000. Start it with make api.')
+    // status 0: the server never answered
+    throw new ApiError(0, UNREACHABLE)
   }
   if (!response.ok) {
-    let message = `${response.status} ${response.statusText}`
+    let detail: string | null = null
     try {
       const body = await response.json()
-      if (typeof body?.detail === 'string') message = body.detail
+      if (typeof body?.detail === 'string') detail = body.detail
     } catch {
-      // a proxy error page is not JSON; the dev proxy answers 500 when the backend is down
+      // not JSON: the dev proxy's own error page (502 when nothing listens on port 8000)
     }
-    if (response.status >= 500 && message.startsWith('500')) {
-      throw new ApiError(0, 'Cannot reach the ScoutIQ API on port 8000. Start it with make api.')
-    }
-    throw new ApiError(response.status, message)
+    if (detail === null && response.status >= 500) throw new ApiError(0, UNREACHABLE)
+    throw new ApiError(response.status, detail ?? `${response.status} ${response.statusText}`)
   }
   return (await response.json()) as T
 }
