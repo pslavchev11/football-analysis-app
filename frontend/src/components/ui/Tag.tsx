@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import { cx } from '../../lib/cx'
 
-export type TagTone = 'neutral' | 'accent' | 'warn' | 'bad'
+export type TagTone = 'neutral' | 'strong' | 'accent' | 'warn' | 'bad'
 
 const TONES: Record<TagTone, string> = {
   neutral: 'border-line-strong text-ink-2',
+  strong: 'border-ink-2 font-semibold text-ink',
   accent: 'border-accent/50 text-accent',
   warn: 'border-warn/50 text-warn',
   bad: 'border-bad/50 text-bad',

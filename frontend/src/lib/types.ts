@@ -48,6 +48,16 @@ export const ATTRIBUTE_LABELS: Record<AttributeKey, string> = {
   retention: 'Retention',
 }
 
+/** Column headers for a dense squad table; pair each with the full label as the header's title. */
+export const ATTRIBUTE_SHORT: Record<AttributeKey, string> = {
+  threat: 'Thr',
+  creativity: 'Cre',
+  progression: 'Prg',
+  pressing: 'Prs',
+  ball_winning: 'Win',
+  retention: 'Ret',
+}
+
 /** One entry of `GET /api/teams/{id}/players` (the fields the UI reads). */
 export type Player = {
   player_id: number

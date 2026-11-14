@@ -41,7 +41,7 @@ export function Segmented<Value extends string>({ options, value, onChange, labe
             }}
             className={cx(
               'h-7 px-3 text-sm whitespace-nowrap transition-colors duration-150 ease-out',
-              checked ? 'bg-raised font-semibold text-ink' : 'text-ink-2 hover:text-ink',
+              checked ? 'bg-ink-2 font-semibold text-ground' : 'text-ink-2 hover:text-ink',
             )}
           >
             {option.label}

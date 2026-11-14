@@ -41,6 +41,12 @@ export const SPAIN_METRICS_NO_BASELINE: Metric[] = SPAIN_METRICS.slice(0, 2).map
   value,
 }))
 
+/** Georgia over all four matches: the tournament's most open defence, well past the end of the track. */
+export const GEORGIA_METRICS: Metric[] = [
+  { key: 'npxg_p90', label: 'Non-penalty xG', unit: 'per 90', higher_is: 'better', decimals: 2, value: 0.61, mean: 0.95, sd: 0.28, z: -1.23, rank: 23, of: 24 },
+  { key: 'npxga_p90', label: 'Non-penalty xG against', unit: 'per 90', higher_is: 'worse', decimals: 2, value: 2.39, mean: 1.02, sd: 0.37, z: 3.68, rank: 1, of: 24 },
+]
+
 export type TeamRow = {
   team_id: number
   name: string

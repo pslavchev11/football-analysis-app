@@ -91,6 +91,7 @@ every primitive on real Euro 2024 values.
   component; the only literals are SVG geometry in `components/pitch`. Token names are final.
 - No data fetching inside `ui/` or `pitch/`. Props mirror the API shapes in `lib/types.ts`.
 - Named exports for components; default exports for pages only.
+- Metric direction goes through `lib/metric.ts` (`standing`, `rankPhrase`): volt is good and unusual only, and a rank is never shown bare (the API's rank 1 is the highest value, not the best).
 - Every comparable number uses the `num` utility. 12px is the smallest text. One breakpoint, `desk`.
 - **Pitch orientation is fixed.** Horizontal: attack left to right, the attacking team's left wing
   at the top. Vertical: attack bottom to top, left wing on the left. Map coordinates only through

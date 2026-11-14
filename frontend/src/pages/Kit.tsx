@@ -27,6 +27,7 @@ import {
   FINDINGS,
   GEORGIA,
   GEORGIA_LAST_2_FINDING,
+  GEORGIA_METRICS,
   NETWORK,
   PLAYERS,
   PRESSURE_GRID,
@@ -39,7 +40,8 @@ import {
   type TeamRow,
 } from '../fixtures/kit'
 import { formatFormation, formatMetric, positionAbbr } from '../lib/format'
-import { ATTRIBUTE_KEYS, ATTRIBUTE_LABELS, type Finding } from '../lib/types'
+import { rankPhrase } from '../lib/metric'
+import { ATTRIBUTE_KEYS, ATTRIBUTE_LABELS, ATTRIBUTE_SHORT, type Finding } from '../lib/types'
 
 type KitPlayer = (typeof PLAYERS)[number]
 
@@ -74,11 +76,12 @@ const PLAYER_COLUMNS: Column<KitPlayer>[] = [
   ...ATTRIBUTE_KEYS.map(
     (key): Column<KitPlayer> => ({
       id: key,
-      header: ATTRIBUTE_LABELS[key],
+      header: ATTRIBUTE_SHORT[key],
+      headerTitle: ATTRIBUTE_LABELS[key],
       accessor: (p) => p.attributes?.[key] ?? null,
       numeric: true,
       sortable: true,
-      width: '7.5rem',
+      width: '4.5rem',
       cell: (p) => <AttributeCell value={p.attributes?.[key]} />,
     }),
   ),
@@ -92,7 +95,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
     <section className="border-b border-line px-4 py-5">
       <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
         <h2 className="text-lg font-semibold">{title}</h2>
-        {note && <p className="text-sm text-ink-3">{note}</p>}
+        {note && <p className="max-w-sm text-sm text-pretty text-ink-3">{note}</p>}
       </div>
       {children}
     </section>
@@ -103,7 +106,7 @@ function Example({ title, note, children }: { title: string; note?: string; chil
   return (
     <div className="min-w-0">
       {children}
-      <p className="mt-2 text-sm">
+      <p className="mt-2 max-w-sm text-sm text-pretty">
         <span className="font-semibold">{title}</span>
         {note && <span className="text-ink-3"> {note}</span>}
       </p>
@@ -118,6 +121,9 @@ export default function Kit() {
   const [openedTeam, setOpenedTeam] = useState<string | null>(null)
   const [retries, setRetries] = useState(0)
 
+  const metric = (key: string) => SPAIN_METRICS.find((m) => m.key === key)!
+  const npxg = metric('npxg_p90')
+  const ppda = metric('ppda')
   const scoreline = `${FINAL.home.name} ${FINAL.home.score}-${FINAL.away.score} ${FINAL.away.name}`
 
   return (
@@ -143,8 +149,8 @@ export default function Kit() {
           <Stat value={SPAIN_SAMPLE.matches} label="Matches" sub={`${SPAIN_SAMPLE.minutes} minutes`} />
           <Stat value={SPAIN_SAMPLE.goals} label="Goals" />
           <Stat value={SPAIN_SAMPLE.goals_against} label="Conceded" />
-          <Stat value="1.33" label="Non-penalty xG per 90" sub="rank 3 of 24" />
-          <Stat value="11.0" label="PPDA" sub="rank 22 of 24" />
+          <Stat value={formatMetric(npxg.value, npxg.decimals)} label="Non-penalty xG per 90" sub={rankPhrase(npxg) ?? undefined} />
+          <Stat value={formatMetric(ppda.value, ppda.decimals)} label="PPDA" sub={rankPhrase(ppda) ?? undefined} />
           <Stat value={formatFormation(4231)} label="Usual shape" sub="5 of 7 starts" />
         </StatRow>
       </Section>
@@ -192,7 +198,8 @@ export default function Kit() {
             </div>
             <div className="flex items-center gap-2">
               <Tag>Notable</Tag>
-              <Tag tone="accent">Strong</Tag>
+              <Tag tone="strong">Clear</Tag>
+              <Tag tone="accent">Strength</Tag>
               <Tag tone="warn">Low confidence</Tag>
               <Tag tone="bad">Red card</Tag>
             </div>
@@ -224,7 +231,10 @@ export default function Kit() {
         </div>
       </Section>
 
-      <Section title="Metric row" note="Value, its place in the competition (tick is the mean), and rank. Volt from one standard deviation out.">
+      <Section
+        title="Metric row"
+        note="Value, place in the competition (tick is the mean), rank in words. From one standard deviation out: volt is unusually good, red unusually bad, bold has no good side."
+      >
         <div className="grid gap-x-8 gap-y-6 desk:grid-cols-2">
           <Example title="With a baseline." note="Spain against the 24 teams.">
             <div className="border-t border-line">
@@ -233,13 +243,22 @@ export default function Kit() {
               ))}
             </div>
           </Example>
-          <Example title="Without one." note="Single-club data has no league average, so the row is the value alone.">
-            <div className="border-t border-line">
-              {SPAIN_METRICS_NO_BASELINE.map((metric) => (
-                <MetricRow key={metric.key} metric={metric} />
-              ))}
-            </div>
-          </Example>
+          <div className="flex min-w-0 flex-col gap-6">
+            <Example title="Unusually bad." note={`${GEORGIA.name}, all four matches. A caret means the value is past the end of the track.`}>
+              <div className="border-t border-line">
+                {GEORGIA_METRICS.map((metric) => (
+                  <MetricRow key={metric.key} metric={metric} />
+                ))}
+              </div>
+            </Example>
+            <Example title="Without a baseline." note="Single-club data has no league average, so the row is the value alone.">
+              <div className="border-t border-line">
+                {SPAIN_METRICS_NO_BASELINE.map((metric) => (
+                  <MetricRow key={metric.key} metric={metric} />
+                ))}
+              </div>
+            </Example>
+          </div>
         </div>
       </Section>
 
@@ -259,7 +278,7 @@ export default function Kit() {
 
       <Section
         title="Attributes"
-        note="Derived 1 to 20 percentiles by position, not scouting grades. 16 and over volt, then white, grey, dim. Under 180 minutes: no rating, and it sorts last both ways."
+        note="Derived 1 to 20 percentiles by position, not scouting grades: Threat, Creativity, Progression, Pressing, Ball winning, Retention. 16 and over volt, then white, grey, dim. Under 180 minutes there is no rating, and it sorts last."
       >
         <DataTable
           caption="Top four players by expected assists, and one under 180 minutes"
@@ -267,19 +286,20 @@ export default function Kit() {
           rows={PLAYERS}
           getRowId={(p) => p.player_id}
           initialSort={{ id: 'xa', direction: 'desc' }}
+          stickyFirstColumn
         />
       </Section>
 
-      <Section title="Finding row" note="Kind, claim, numbers, strength, confidence, stable ID. A row is a button when it leads to evidence.">
+      <Section title="Finding row" note="Kind and claim, what to do about it, the numbers behind it, how clear, how sure, stable ID. A row is a button when it leads to evidence.">
         <div className="border-t border-line">
           {FINDINGS.map((finding) => (
-            <FindingRow key={finding.id} finding={finding} onSelect={setSelected} />
+            <FindingRow key={finding.id} finding={finding} matches={SPAIN_SAMPLE.matches} onSelect={setSelected} />
           ))}
-          <FindingRow finding={GEORGIA_LAST_2_FINDING} onSelect={setSelected} />
+          <FindingRow finding={GEORGIA_LAST_2_FINDING} matches={2} onSelect={setSelected} />
         </div>
         <p aria-live="polite" className="mt-2 text-sm text-ink-3">
           {selected
-            ? `${selected.id} is proved by the ${selected.evidence.chart.replace('_', ' ')} chart. What to do: ${selected.implication}`
+            ? `${selected.id} is proved by the ${selected.evidence.chart.replace('_', ' ')} chart.`
             : `Rows are Spain's, except F04 (${ENGLAND.name}) and F11 (${GEORGIA.name}, last two matches only). Select one to see where its evidence lives.`}
         </p>
       </Section>

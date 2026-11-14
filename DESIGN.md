@@ -6,7 +6,7 @@ colors:
   panel: "oklch(0.21 0.017 165)"
   raised: "oklch(0.25 0.018 165)"
   line: "oklch(0.33 0.018 165)"
-  line-strong: "oklch(0.45 0.018 165)"
+  line-strong: "oklch(0.54 0.018 165)"
   ink: "oklch(0.96 0.008 165)"
   ink-2: "oklch(0.80 0.012 165)"
   ink-3: "oklch(0.68 0.014 165)"
@@ -70,15 +70,24 @@ drawn on a pitch, never as a bar chart about zones.
 
 Surfaces step up in lightness from `ground` (the app background) through `panel` (rail, table
 header) to `raised` (hover, selected, inputs); `line` is the 1px divider and `line-strong` the
-border of inputs and quiet buttons. Text is `ink`, `ink-2` (secondary) and `ink-3` (tertiary and
+border of inputs and quiet buttons, at 3:1 or better on all three surfaces so a control's edge is
+visible without its label. Text is `ink`, `ink-2` (secondary) and `ink-3` (tertiary and
 labels); every text colour passes WCAG AA on every surface, the lowest being `ink-3` on `raised` at
 5.55:1. `accent` (volt) is the only accent, with `accent-ink` as the text on it. `series-2` is the
 other team or the comparison series, `bad` is errors, red cards and weaknesses, and `warn` is
 cautions, yellow cards and low confidence. `pitch` and `pitch-line` belong to the pitch alone.
 
-**Accent budget.** Volt is for the focus and selected state, the primary action, the scouted
-team's data series, and elite attribute values (16 to 20). If more than about a tenth of a screen
-is volt, something is wrong.
+**Accent budget.** Volt is for the focus state, the primary action, the scouted team's data
+series, and the scouted team's advantage: elite attribute values (16 to 20), a metric that is
+unusually good, a finding that is a strength. If more than about a tenth of a screen is volt,
+something is wrong.
+
+**Volt on data means good and unusual, never just unusual.** A metric at least one standard
+deviation out on its good side is volt; on its bad side it is `bad`; on a metric with no good side
+(PPDA, field tilt) it is bold `ink` and no colour. Which side is good comes from the metric's
+`higher_is`, through `lib/metric.ts`. Ranks are worded with their direction ("3rd best of 24",
+"3rd lowest of 24"), never shown as a bare "22 of 24": the API's rank 1 is the highest value, which
+is the worst place to be for xG against.
 
 The one derived colour is the `TeamBadge` ground, `oklch(0.42 0.07 H)` with the hue H taken from
 the team id (`team_id * 47 mod 360`); it lives in the `team-hue` utility in `tokens.css`. Tailwind's
@@ -103,8 +112,10 @@ one breakpoint, `desk` (1025px), the rail collapses to 3.5rem of icons and the d
 moves to the top bar. Table rows are 36px and headers 32px, with 12px of horizontal cell padding.
 Panels are separated by 1px lines and spacing, not by cards: a bordered box never contains another
 bordered box. Spacing is on a 4px unit. Motion is limited to hover, focus and active transitions of
-about 150ms; the single looping animation is the live-match dot, and it stops under
-`prefers-reduced-motion`.
+about 150ms. Two things loop, both tied to state and both stopped under `prefers-reduced-motion`:
+the live-match dot while a match is in play, and loading skeletons while data is on its way. A
+table wider than its container scrolls sideways with its first column pinned and says so under the
+table; it never clips silently.
 
 ## 5. Components
 
@@ -118,15 +129,15 @@ Shell (`frontend/src/components/shell`):
 Primitives (`frontend/src/components/ui`):
 
 - `Tabs`: uppercase tab strip, arrow-key navigation, active tab marked by a 2px bottom line in accent.
-- `Segmented`: a small exclusive choice (`radiogroup`), such as All / Last 5 / Last 3.
+- `Segmented`: a small exclusive choice (`radiogroup`), such as All / Last 5 / Last 3; the chosen segment is inverted (`ink-2` ground).
 - `Button`: `primary` (accent ground, one per screen) and `quiet` (1px border); 28px and 32px high.
-- `Tag`: an inline 12px label with a 1px border; tones neutral, accent, warn, bad.
+- `Tag`: an inline 12px label with a 1px border; tones neutral, strong, accent, warn, bad.
 - `TeamBadge`: a two-to-three-letter monogram on a hue from the team id; stands in for a crest.
 - `Stat` / `StatRow`: a big numeral with its label below, in rows split by vertical rules.
-- `MetricRow`: label, value, a 120px track (tick at the competition mean, marker at the value, volt from one standard deviation out), and rank. Without a baseline it shows the value alone.
+- `MetricRow`: label, value, a 120px track (tick at the competition mean, marker at the value, a caret when the value is past the end), and the rank in words. From one standard deviation out the value is volt, `bad` or bold by direction. Without a baseline it shows the value alone.
 - `AttributeCell`: a derived 1 to 20 value in four bands (dim, grey, white, volt); an en dash under 180 minutes.
-- `DataTable`: a dense client-sorted table; sortable headers are buttons, clickable rows open on Enter, nulls sort last both ways.
-- `FindingRow`: icon for the kind, title, detail, severity tag, low-confidence tag, stable ID; a button when it leads to evidence.
+- `DataTable`: a dense client-sorted table; sortable headers are buttons, clickable rows open on Enter, nulls sort last both ways. Abbreviated headers carry their full name; the first column can be pinned; columns out of view are announced under the table.
+- `FindingRow`: in briefing order: the kind as an icon and a word (Strength in volt, Weakness in `bad`, Tendency), the title, the implication, then the numbers; a "Clear" or "Notable" tag, confidence with the sample size (always shown, `warn` when low), stable ID; a button when it leads to evidence.
 - `EmptyState`, `ErrorState`, `Skeleton` / `SkeletonRows`: one line and one action; the message and Retry; placeholders at real row height, no spinners.
 - `LiveDot`: an 8px dot that pulses only while a match is live, always with a text label.
 
@@ -148,7 +159,7 @@ of the final third, the largest in accent). Lines keep a 1px stroke at any size 
 ## 7. Do and Do Not
 
 - **Do** use Archivo Variable and JetBrains Mono Variable. **Do not** use Geist, Inter, Roboto, Space Grotesk, Plus Jakarta Sans, Fraunces or any serif.
-- **Do** animate hover, focus and active states, and pulse the live-match dot. **Do not** add looping, decorative or entrance motion anywhere else.
+- **Do** animate hover, focus and active states, pulse the live-match dot, and pulse loading skeletons. **Do not** add looping, decorative or entrance motion anywhere else.
 - **Do** use one accent, volt, on the green-black ground. **Do not** use purple, cyan, gradients or coloured glows.
 - **Do** put a stat's label below or beside its value, in normal case, in a non-heading element. **Do not** stack a small tracked uppercase label above a number or heading.
 - **Do** get density from 32 to 36px rows and from removing boxes. **Do not** set text under 12px or leave less than 8px between text and a visible edge.
@@ -158,4 +169,5 @@ of the final third, the largest in accent). Lines keep a 1px stroke at any size 
 - **Do** separate panels with 1px lines and space. **Do not** nest a bordered box inside a bordered box.
 - **Do** style components with the theme utilities only. **Do not** write a hex value, `oklch()` or a pixel font size in a component; the only literals are SVG geometry in `components/pitch`.
 - **Do** print the number wherever colour ranks it. **Do not** let colour be the only carrier of meaning.
+- **Do** keep volt on data for what is good and unusual for the scouted team, and word every rank with its direction. **Do not** colour a value volt only because it is far from the mean, or show a bare rank.
 - **Do** draw anything with a location on a pitch in the fixed orientation. **Do not** chart zones as bars.

@@ -1,43 +1,58 @@
-import { type Icon, Info, TrendDown, TrendUp } from '@phosphor-icons/react'
+import { Compass, Crosshair, type Icon, Lightning } from '@phosphor-icons/react'
 import { cx } from '../../lib/cx'
-import type { Finding, FindingSection } from '../../lib/types'
+import type { Confidence, Finding, FindingSection } from '../../lib/types'
 import { Tag } from './Tag'
 
-/** The report section decides the reading: what they do well, where they can be hurt, or how they play. */
-const GROUPS: Record<FindingSection, { icon: Icon; name: string; tone: string }> = {
-  where_they_hurt_you: { icon: TrendUp, name: 'Strength', tone: 'text-ink' },
-  where_to_hurt_them: { icon: TrendDown, name: 'Weakness', tone: 'text-bad' },
-  how_they_play: { icon: Info, name: 'Tendency', tone: 'text-ink-3' },
+/**
+ * The report section decides the reading: what they do well, where they can be hurt, or how they
+ * play. Volt marks the scouted team's advantage, so only a strength wears it.
+ */
+const KINDS: Record<FindingSection, { icon: Icon; name: string; tone: string }> = {
+  where_they_hurt_you: { icon: Lightning, name: 'Strength', tone: 'text-accent' },
+  where_to_hurt_them: { icon: Crosshair, name: 'Weakness', tone: 'text-bad' },
+  how_they_play: { icon: Compass, name: 'Tendency', tone: 'text-ink-3' },
 }
+
+const CONFIDENCE: Record<Confidence, string> = { low: 'Low', medium: 'Medium', high: 'High' }
 
 type FindingRowProps = {
   finding: Finding
+  /** Matches in the sample the finding was computed on (the profile's `sample.matches`). */
+  matches?: number
   /** When given, the whole row is a button that opens the finding's evidence. */
   onSelect?: (finding: Finding) => void
 }
 
-/** One rule-based finding: what kind, the claim, its numbers, how strong, how sure, and its stable ID. */
-export function FindingRow({ finding, onSelect }: FindingRowProps) {
-  const group = GROUPS[finding.section]
-  const GroupIcon = group.icon
+/**
+ * One rule-based finding, in briefing order: what kind it is and the claim, what to do about it,
+ * then the numbers behind it. How clear the signal is, how sure the sample makes it, and the
+ * stable ID sit on the right.
+ */
+export function FindingRow({ finding, matches, onSelect }: FindingRowProps) {
+  const kind = KINDS[finding.section]
+  const KindIcon = kind.icon
+  const clear = finding.severity === 'strong'
+  const sample = `${CONFIDENCE[finding.confidence]} confidence${matches != null ? `, ${matches} ${matches === 1 ? 'match' : 'matches'}` : ''}`
   const layout =
-    'grid w-full grid-cols-[1.25rem_minmax(0,14rem)_minmax(0,1fr)_auto_2.25rem] items-center gap-x-3 border-b border-line px-3 py-2 text-left'
+    'grid w-full grid-cols-[1.25rem_minmax(0,11rem)_minmax(0,1fr)_auto_2.25rem] items-start gap-x-3 border-b border-line px-3 py-2.5 text-left'
 
   const content = (
     <>
-      <GroupIcon size={18} aria-hidden className={group.tone} />
-      <span className="text-base font-semibold text-ink">
-        <span className="sr-only">{group.name}: </span>
-        {finding.title}
+      <KindIcon size={18} aria-hidden className={cx('mt-px', kind.tone)} />
+      <span>
+        <span className="block text-base font-semibold text-ink">{finding.title}</span>
+        <span className={cx('block text-xs', kind.tone)}>{kind.name}</span>
       </span>
-      <span className="text-sm text-ink-2">{finding.detail}</span>
+      <span>
+        {finding.implication && <span className="block text-base text-ink">{finding.implication}</span>}
+        <span className="block text-sm text-ink-2">{finding.detail}</span>
+      </span>
       <span className="flex items-center gap-1.5">
-        <Tag tone={finding.severity === 'strong' ? 'accent' : 'neutral'}>
-          {finding.severity === 'strong' ? 'Strong' : 'Notable'}
-        </Tag>
-        {finding.confidence === 'low' && <Tag tone="warn">Low confidence</Tag>}
+        {/* "Clear", not "Strong": on a weakness, "Strong" reads as a strength. */}
+        <Tag tone={clear ? 'strong' : 'neutral'}>{clear ? 'Clear' : 'Notable'}</Tag>
+        <Tag tone={finding.confidence === 'low' ? 'warn' : 'neutral'}>{sample}</Tag>
       </span>
-      <span className="num text-right text-xs text-ink-3">{finding.id}</span>
+      <span className="num pt-0.5 text-right text-xs text-ink-3">{finding.id}</span>
     </>
   )
 
