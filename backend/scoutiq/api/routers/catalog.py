@@ -3,6 +3,9 @@
 from fastapi import APIRouter, HTTPException
 
 from ... import store
+from ...analytics.baseline import get_baseline
+from ...analytics.scope import competition_scope
+from ...analytics.team import METRICS, team_metrics
 from ..shapes import MATCH_COLUMNS, match_json
 
 router = APIRouter()
@@ -59,3 +62,22 @@ def list_matches(cid: int, sid: int, team_id: int | None = None) -> list[dict]:
         params += [team_id, team_id]
     sql += " ORDER BY match_date DESC, kick_off DESC, match_id DESC"
     return [match_json(r) for r in store.fetch_dicts(sql, params)]
+
+
+@router.get("/competitions/{cid}/{sid}/table")
+def competition_table(cid: int, sid: int) -> dict:
+    """Every team with its record and metric values; the same computation the baseline holds."""
+    if not _check_season(cid, sid):
+        return {"metrics": METRICS, "baseline": {"valid": False, "n_teams": 0, "reason": None}, "teams": []}
+    names = {t["team_id"]: t["name"] for t in list_teams(cid, sid)}
+    baseline = get_baseline(cid, sid)
+    values = team_metrics(competition_scope(cid, sid))
+    teams = [{
+        "team_id": team_id, "name": names.get(team_id), "matches": v["matches"],
+        "goals": v["goals"], "goals_against": v["goals_against"],
+        "values": {m["key"]: v.get(m["key"]) for m in METRICS},
+    } for team_id, v in values.items()]
+    teams.sort(key=lambda t: (t["name"] or "", t["team_id"]))
+    return {"metrics": METRICS,
+            "baseline": {"valid": baseline.valid, "n_teams": baseline.n_teams, "reason": baseline.reason},
+            "teams": teams}

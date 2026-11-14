@@ -140,6 +140,14 @@ def xg_timeline(scope: Scope) -> list[dict]:
     return [{"team_id": team_id, "points": points} for team_id, points in series.items()]
 
 
+def period_ends(scope: Scope) -> list[float]:
+    """End of each played period on the continuous clock, in minutes (HT, FT, ET HT, end)."""
+    rows = query(scope, """
+        SELECT period, max(t_abs) / 60.0 AS end_min FROM ev
+        WHERE match_id = (SELECT min(match_id) FROM sample) GROUP BY 1 ORDER BY 1""")
+    return [round(r["end_min"], 2) for r in rows]
+
+
 # name -> (function, allowed query parameters); the team endpoint serves exactly these
 TEAM_CHARTS = {
     "shots": (shots, ("side",)),
