@@ -4,9 +4,8 @@ A local-first opponent-analysis workstation for football coaches and analysts. I
 opponent from event data, shows the evidence behind every claim, and follows a match day.
 Everything runs on localhost.
 
-**Status:** the data foundation, the analytics and findings API, and the design system (tokens,
-app shell, primitives, the pitch) are in place. The opponent screens and the live match centre
-come next.
+**Status:** the data foundation, the analytics and findings API, the design system, the opponent
+screens and the live match centre are in place.
 
 ## Quick start
 
@@ -107,6 +106,74 @@ curl -s "localhost:8000/api/teams/768/findings?competition_id=55&season_id=282"
 In a single-club dataset there is no league average: `baseline.valid` is `false`, metrics come
 without z-scores, and only the findings that need no baseline are returned.
 
+### Match day
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/live/providers` | every source: whether it is on, what it can do, how much of its request budget is used. Never any key material |
+| `GET /api/live/matches?start=&end=&provider=` | fixtures in a UTC range from every enabled source, plus an `errors` list: one failing source never fails the call |
+| `GET /api/live/matches/{provider}/{match_id}` | one match in the normalised shape |
+| `GET /api/live/stream/{provider}/{match_id}` | Server-Sent Events: a full `snapshot` whenever the match changes; closes after full time |
+| `POST /api/live/replay` body `{"match_id", "speed": 1..120, "start_minute": 0..120}` | `{"session_id"}`: an ingested match played as if live |
+| `GET /api/live/replay/{session_id}/summary` | the match summary as it stands in the replay (the xG timeline grows) |
+| `GET /api/live/replay/{session_id}/insight?team_id=` | halftime insight: the first half against the team's earlier first halves |
+
+```
+curl -s -X POST localhost:8000/api/live/replay -H "Content-Type: application/json" -d '{"match_id": 3943043, "speed": 60}'
+curl -N localhost:8000/api/live/stream/replay/<session_id>
+```
+
+## Live data
+
+The match centre is at <http://localhost:5173/live>. It works with no setup: the replay and
+OpenLigaDB need no key. Free live sources provide scores and incidents only; tactical analysis
+during a match needs an event feed, which the replay demonstrates.
+
+| Source | Key | Free allowance | Live on the free tier | What it gives | In ScoutIQ |
+|---|---|---|---|---|---|
+| **Replay** (ours) | none | unlimited, offline | simulated | full events, xG, positions, halftime insight | always on |
+| **OpenLigaDB** | none | no published limit; ScoutIQ stays under 20 requests a minute | entered by volunteers during matches, so it can lag | fixtures, results, goals with minute and scorer; Bundesliga, 2. Bundesliga, DFB-Pokal | on by default |
+| **football-data.org** v4 | free | 12 competitions, 10 requests a minute | **scores are delayed** | fixtures and results; goals, cards and line-ups are paid | on when `FOOTBALL_DATA_TOKEN` is set; everything from it is labelled "Delayed" |
+| **API-Football** v3 | free | 100 requests a day | yes | events, line-ups | on when `API_FOOTBALL_KEY` is set; one fixture at a time, by ID, never polled |
+| **ESPN site API** | none | undocumented | yes | scores, goals, cards | off unless `SCOUTIQ_ENABLE_ESPN=1`; unofficial, can change or stop without notice |
+
+Not used: SofaScore and FotMob private endpoints (against their terms), TheSportsDB (live scores
+are paid), Sportmonks (two leagues on the free plan). A club with a licensed event feed (StatsBomb,
+Opta, Wyscout) would add it as one more provider behind the same interface.
+
+**Keys.** Put them in `.env` at the repo root (see `.env.example`) or in the environment, then
+restart the API. They are read by the backend only: the browser talks to `/api/live/*` and no key
+is ever returned or logged.
+
+- football-data.org: register at <https://www.football-data.org/client/register>; the token arrives by email.
+- API-Football: create an account at <https://dashboard.api-football.com>; the key is on the dashboard.
+
+**What is verified.** The replay, OpenLigaDB and ESPN adapters were written against real responses
+(`backend/tests/fixtures/live/`). The football-data.org and API-Football adapters follow their
+documentation and have not been run against a real response, because no key was available. After
+setting a key, record one and run the tests; the two skipped tests then check the real shape:
+
+```
+cd backend
+python scripts/record_fixture.py football_data
+python scripts/record_fixture.py api_football <fixture id>
+```
+
+**Request budgets.** Responses are cached in `data/app.db` (SQLite) for as long as their content
+allows: a day with nothing in play is refetched every ten minutes, a live match every 30 to 60
+seconds, a finished one once more a day later and then never. When a budget is spent, a source
+answers 429 or the network is down, the last response is shown and marked as not updating.
+To see what was spent:
+
+```
+sqlite3 data/app.db "select provider, count(*) from request_log group by 1"
+```
+
+**Replay.** Pick a competition and a match, a speed (1x, 10x, 60x) and a start minute. At 60x a
+match takes about two minutes, including a 20-second hold at half-time. Scores and incidents
+arrive over one event stream; the xG chart and shot maps grow; from half-time on, each team gets
+up to three statements about where its first half departs from its earlier first halves.
+
 ## Frontend
 
 Requires Node 22 or newer. The dev server runs on <http://localhost:5173> and proxies `/api` to
@@ -154,7 +221,12 @@ the backend on port 8000.
   npx -y impeccable detect http://localhost:5173/c/55/282/team/772
   npx -y impeccable detect http://localhost:5173/c/55/282/team/772/chances
   npx -y impeccable detect http://localhost:5173/match/3943043
+  npx -y impeccable detect http://localhost:5173/live
+  npx -y impeccable detect http://localhost:5173/live/replay/<session_id>
   ```
+
+  For the last one, start a replay first (`make design-check` starts one at the 119th minute so
+  the page is at full time and shows every panel).
 
   The app routes need the API: without it they render their error state and pass trivially, so the
   check refuses to run. The kit's `LiveDot` exception is keyed to port 5173.
