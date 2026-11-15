@@ -72,7 +72,7 @@ def _split_matches(match_id: int, team_id: int, cid: int, sid: int) -> tuple[lis
 def halftime_insight(match_id: int, team_id: int) -> dict:
     """``{"insights": [...], "reason": str | None}``: at most three statements, largest first.
 
-    Each insight is ``{metric_key, label, now, usual, direction, score, text}`` where ``score`` is
+    Each insight is ``{metric_key, label, now, usual, direction, score, clause, text}`` where ``score`` is
     ``(now - usual) / spread`` and ``spread`` is the competition's first-half standard deviation.
     """
     scope = match_scope(match_id, max_period=1)
@@ -100,6 +100,7 @@ def halftime_insight(match_id: int, team_id: int) -> dict:
             "metric_key": key, "label": metric["label"], "unit": metric["unit"],
             "decimals": metric["decimals"], "now": now[key], "usual": usual[key],
             "direction": "up" if score > 0 else "down", "score": score,
+            "clause": up if score > 0 else down,
             "text": (f"{lead} {_shown(now[key], metric)} in this half against a usual "
                      f"{_shown(usual[key], metric)}. {up if score > 0 else down}"),
         })

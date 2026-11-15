@@ -121,12 +121,12 @@ def test_session_follows_the_wall_clock(mini_ingested, provider):
     assert provider.position(session) == (t1, True)
     provider.clock.now += replay.HALF_TIME_HOLD
     assert provider.get_match(session.session_id).status == "LIVE"
-    provider.clock.now += 3600
+    provider.clock.now += 60
     final = provider.get_match(session.session_id)
     assert (final.status, final.match_id, final.statsbomb_match_id) == ("FT", session.session_id,
                                                                         MINI_MATCH_ID)
     assert [m.match_id for m in provider.list_matches(None, None)] == [session.session_id]
-    provider.clock.now += replay.LISTED_FOR
+    provider.clock.now += replay.LISTED_AFTER_FT  # a finished replay is not a fixture for long
     assert provider.list_matches(None, None) == []
 
 
@@ -158,7 +158,7 @@ def test_replay_api(mini_ingested, client, provider):
     insight = client.get(f"/api/live/replay/{sid}/insight", params={"team_id": 9001}).json()
     assert insight["available"] is False and insight["insights"] == []
 
-    provider.clock.now += 3600
+    provider.clock.now += 600
     insight = client.get(f"/api/live/replay/{sid}/insight", params={"team_id": 9001}).json()
     assert insight == {"available": True, "insights": [],
                        "reason": "Not enough earlier matches to compare."}
@@ -242,3 +242,5 @@ def test_summary_grows(euro):
     assert [t["goals"] for t in half["teams"]] == [0, 0]
     assert [t["goals"] for t in end["teams"]] == [2, 1]
     assert half["first_half_over"] and not replay.summary(FINAL, 600)["first_half_over"]
+    assert replay.summary(FINAL, 600)["period_ends"] == []  # the running half has no end to mark
+    assert half["period_ends"] == [47.05] and end["period_ends"] == [47.05, 96.07]

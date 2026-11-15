@@ -23,7 +23,8 @@ from .base import MatchNotFound, utc
 
 HALF_TIME_HOLD = 20.0  # real seconds; see ``match_time``
 MAX_SPEED = 120
-LISTED_FOR = 6 * 3600  # a session stays in the fixture list this long after it was started
+LISTED_FOR = 6 * 3600  # how far back the fixture list looks for sessions (a 1x replay runs two hours)
+LISTED_AFTER_FT = 15 * 60  # a finished replay then leaves the list: it is not a fixture
 KEPT_FOR = 7 * 86400
 
 # The minute each period starts at on the scoreboard clock.
@@ -221,6 +222,9 @@ def summary(match_id: int, t: float) -> dict:
                   "home": {"id": row["home_team_id"], "name": row["home_team_name"]},
                   "away": {"id": row["away_team_id"], "name": row["away_team_name"]}},
         "t_min": round(min(max(t, 0), clock.total) / 60, 2),
+        # Only the periods that are over: the running one has no end to mark yet.
+        "period_ends": [round((off + length) / 60, 2) for _, off, length in clock.periods
+                        if off + length <= t],
         "first_half_over": t >= clock.t1,
         "shots": shots,
     }
@@ -281,14 +285,18 @@ class ReplayProvider:
         return self._snapshot(self.session(match_id))
 
     def list_matches(self, start_utc: datetime, end_utc: datetime) -> list[LiveMatch]:
-        """Recently started sessions. A replay has no real date, so the range does not apply."""
+        """Sessions in play or just finished. A replay has no real date, so the range does not apply."""
         rows = db.connect().execute(
             "SELECT session_id, match_id, started_at, speed FROM replay_session WHERE started_at > ? "
             "ORDER BY started_at DESC LIMIT 12", [self.clock() - LISTED_FOR]).fetchall()
         matches = []
         for row in rows:
+            session = Session(*row)
             try:
-                matches.append(self._snapshot(Session(*row)))
+                clock = match_clock(session.match_id)
+                ends_at = session.started_at + elapsed_for(clock.total, session.speed, clock.t1)
+                if self.clock() - ends_at < LISTED_AFTER_FT:
+                    matches.append(self._snapshot(session))
             except MatchNotFound:
                 continue  # the match was removed by a later ingest
         return matches
