@@ -244,3 +244,37 @@ def test_summary_grows(euro):
     assert half["first_half_over"] and not replay.summary(FINAL, 600)["first_half_over"]
     assert replay.summary(FINAL, 600)["period_ends"] == []  # the running half has no end to mark
     assert half["period_ends"] == [47.05] and end["period_ends"] == [47.05, 96.07]
+
+
+def test_stream_stops_polling_when_the_browser_goes_away(mini_ingested, provider):
+    """A closed tab must not keep the server polling a provider (and spending its budget)."""
+    import asyncio
+
+    from starlette.requests import Request
+
+    from scoutiq.api.routers import live
+
+    session = provider.start(MINI_MATCH_ID, speed=1)  # in play for the whole test
+    polls = []
+    original = provider.get_match
+    provider.get_match = lambda match_id: polls.append(match_id) or original(match_id)
+
+    async def run() -> list[str]:
+        connected = True
+
+        async def receive():
+            if connected:
+                await asyncio.sleep(3600)  # an open connection sends nothing more
+            return {"type": "http.disconnect"}
+
+        request = Request({"type": "http", "method": "GET", "headers": []}, receive)
+        response = await live.stream("replay", session.session_id, request)
+        chunks = []
+        async for chunk in response.body_iterator:
+            chunks.append(chunk)
+            connected = False  # the tab is closed right after the first snapshot
+        return chunks
+
+    chunks = asyncio.run(asyncio.wait_for(run(), timeout=5))
+    assert len(chunks) == 1 and chunks[0].startswith("event: snapshot")
+    assert len(polls) == 1  # the opening read; no poll after the disconnect
