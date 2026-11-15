@@ -1,5 +1,10 @@
 import { ArrowsClockwise, Export } from '@phosphor-icons/react'
 import { type ReactNode, useState } from 'react'
+import { FixtureList } from '../components/live/FixtureList'
+import { HalftimeInsight } from '../components/live/HalftimeInsight'
+import { IncidentTimeline } from '../components/live/IncidentTimeline'
+import { MatchStatus } from '../components/live/MatchStatus'
+import { ProviderStrip } from '../components/live/ProviderStrip'
 import { HeatGridLayer } from '../components/pitch/HeatGridLayer'
 import { NetworkLayer } from '../components/pitch/NetworkLayer'
 import { Pitch } from '../components/pitch/Pitch'
@@ -11,6 +16,7 @@ import { Button } from '../components/ui/Button'
 import { type Column, DataTable } from '../components/ui/DataTable'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorState } from '../components/ui/ErrorState'
+import { Field, Select, TextInput } from '../components/ui/Field'
 import { FindingRow } from '../components/ui/FindingRow'
 import { LiveDot } from '../components/ui/LiveDot'
 import { MetricRow } from '../components/ui/MetricRow'
@@ -22,12 +28,17 @@ import { Tag } from '../components/ui/Tag'
 import { TeamBadge } from '../components/ui/TeamBadge'
 import {
   ENGLAND,
+  ENGLAND_INSIGHT,
   ENTRIES,
   FINAL,
   FINDINGS,
   GEORGIA,
   GEORGIA_LAST_2_FINDING,
   GEORGIA_METRICS,
+  INSIGHT_TOO_EARLY,
+  LIVE_FINAL,
+  LIVE_FIXTURES,
+  LIVE_PROVIDERS,
   NETWORK,
   PLAYERS,
   PRESSURE_GRID,
@@ -120,6 +131,8 @@ export default function Kit() {
   const [selected, setSelected] = useState<Finding | null>(null)
   const [openedTeam, setOpenedTeam] = useState<string | null>(null)
   const [retries, setRetries] = useState(0)
+  const [stage, setStage] = useState('final')
+  const [minute, setMinute] = useState('60')
 
   const metric = (key: string) => SPAIN_METRICS.find((m) => m.key === key)!
   const npxg = metric('npxg_p90')
@@ -202,6 +215,22 @@ export default function Kit() {
               <Tag tone="accent">Strength</Tag>
               <Tag tone="warn">Low confidence</Tag>
               <Tag tone="bad">Red card</Tag>
+            </div>
+            <div className="flex items-end gap-3">
+              <Field label="Stage" className="w-40">
+                <Select
+                  value={stage}
+                  onChange={setStage}
+                  options={[
+                    { value: 'group', label: 'Group Stage' },
+                    { value: 'semi', label: 'Semi-finals' },
+                    { value: 'final', label: 'Final' },
+                  ]}
+                />
+              </Field>
+              <Field label="Start at minute" className="w-28">
+                <TextInput type="number" min={0} max={120} value={minute} onChange={setMinute} />
+              </Field>
             </div>
             <div className="flex items-center gap-5">
               <LiveDot live label="Live" />
@@ -355,6 +384,28 @@ export default function Kit() {
               <NetworkLayer nodes={NETWORK.nodes} edges={NETWORK.edges} />
             </Pitch>
           </Example>
+        </div>
+      </Section>
+
+      <Section title="Match centre" note="The final 77 minutes into a replay, and fixtures as OpenLigaDB served them. A delayed or stale match never pulses.">
+        <div className="grid gap-x-8 gap-y-6 desk:grid-cols-2">
+          <div className="min-w-0 border-t border-line">
+            <ProviderStrip providers={LIVE_PROVIDERS} />
+            <FixtureList matches={LIVE_FIXTURES} />
+            <div className="flex flex-wrap items-center gap-5 px-4 py-3">
+              <MatchStatus match={LIVE_FINAL} />
+              <MatchStatus match={{ ...LIVE_FINAL, delayed: true }} />
+              <MatchStatus match={{ ...LIVE_FINAL, status: 'HT', minute_label: null }} />
+              <MatchStatus match={{ ...LIVE_FINAL, status: 'FT', minute_label: null }} />
+            </div>
+          </div>
+          <div className="min-w-0 border-t border-line">
+            <IncidentTimeline incidents={LIVE_FINAL.incidents} home={LIVE_FINAL.home.name} away={LIVE_FINAL.away.name} available />
+            <div className="grid gap-x-6 desk:grid-cols-2">
+              <HalftimeInsight team={ENGLAND.name} data={ENGLAND_INSIGHT} />
+              <HalftimeInsight team={GEORGIA.name} data={INSIGHT_TOO_EARLY} />
+            </div>
+          </div>
         </div>
       </Section>
 

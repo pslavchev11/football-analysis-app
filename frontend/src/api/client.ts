@@ -20,10 +20,12 @@ function toQuery(params: Params | undefined): string {
 
 export const UNREACHABLE = 'Cannot reach the ScoutIQ API on port 8000. Start it with make api.'
 
-async function request<T>(method: 'GET' | 'POST', path: string, params?: Params): Promise<T> {
+async function request<T>(method: 'GET' | 'POST', path: string, params?: Params, body?: unknown): Promise<T> {
   let response: Response
   try {
-    response = await fetch(`/api${path}${toQuery(params)}`, { method })
+    const init: RequestInit =
+      body === undefined ? { method } : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+    response = await fetch(`/api${path}${toQuery(params)}`, init)
   } catch {
     // status 0: the server never answered
     throw new ApiError(0, UNREACHABLE)
@@ -43,4 +45,4 @@ async function request<T>(method: 'GET' | 'POST', path: string, params?: Params)
 }
 
 export const apiGet = <T>(path: string, params?: Params) => request<T>('GET', path, params)
-export const apiPost = <T>(path: string, params?: Params) => request<T>('POST', path, params)
+export const apiPost = <T>(path: string, params?: Params, body?: unknown) => request<T>('POST', path, params, body)
