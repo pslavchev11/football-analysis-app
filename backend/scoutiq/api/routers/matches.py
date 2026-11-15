@@ -5,10 +5,8 @@ import json
 from fastapi import APIRouter, HTTPException, Query
 
 from ... import store
-from ...analytics import charts
-from ...analytics.profile import metric_rows
+from ...analytics.match import match_summary
 from ...analytics.scope import match_scope
-from ...analytics.team import team_metrics
 from ...ingest.schema import EVENT_SCHEMA
 from ..shapes import MATCH_COLUMNS, match_json
 
@@ -80,18 +78,4 @@ def get_summary(
     max_period: int = Query(4, ge=1, le=4, description="1 = first half only (halftime), 2 = regulation"),
 ) -> dict:
     """Both teams' metrics for this one match, plus the xG timeline. Shootouts never count."""
-    row = _match_row(match_id)
-    scope = match_scope(match_id, max_period)
-    metrics = team_metrics(scope)
-    teams = []
-    for side in ("home", "away"):
-        team_id = row[f"{side}_team_id"]
-        values = metrics.get(team_id, {})
-        teams.append({
-            "side": side, "team": {"id": team_id, "name": row[f"{side}_team_name"]},
-            "goals": values.get("goals"), "goals_against": values.get("goals_against"),
-            "metrics": metric_rows(values),
-        })
-    minutes = next((v["mins"] for v in metrics.values()), None)
-    return {"match_id": match_id, "max_period": max_period, "minutes": minutes, "teams": teams,
-            "xg_timeline": charts.xg_timeline(scope), "period_ends": charts.period_ends(scope)}
+    return match_summary(_match_row(match_id), match_scope(match_id, max_period))

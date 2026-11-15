@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 
 from .. import analytics, store
-from .routers import catalog, matches, teams
+from .routers import catalog, live, matches, teams
 
 
 @asynccontextmanager
@@ -37,5 +37,5 @@ def refresh() -> dict:
     return _health()
 
 
-for router in (core, catalog.router, matches.router, teams.router):
+for router in (core, catalog.router, matches.router, teams.router, live.router):
     app.include_router(router, prefix="/api")
