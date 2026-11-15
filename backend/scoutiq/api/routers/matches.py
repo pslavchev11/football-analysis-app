@@ -94,4 +94,4 @@ def get_summary(
         })
     minutes = next((v["mins"] for v in metrics.values()), None)
     return {"match_id": match_id, "max_period": max_period, "minutes": minutes, "teams": teams,
-            "xg_timeline": charts.xg_timeline(scope)}
+            "xg_timeline": charts.xg_timeline(scope), "period_ends": charts.period_ends(scope)}

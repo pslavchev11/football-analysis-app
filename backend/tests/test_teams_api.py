@@ -218,3 +218,29 @@ def test_euro_match_summary(euro, client):
 def test_single_team_reason_text():
     assert SINGLE_TEAM_REASON == ("This dataset covers one club's matches only, so there is no league "
                                   "average to compare against.")
+
+
+def test_mini_table_and_period_ends(mini_ingested, client):
+    r = client.get("/api/competitions/999/1/table")
+    assert r.status_code == 200
+    _assert_strict_json(r)
+    body = r.json()
+    assert body["baseline"]["valid"] is False and body["baseline"]["reason"]
+    assert {t["team_id"] for t in body["teams"]} == {9001, 9002}
+    assert all(set(t["values"]) == {m["key"] for m in body["metrics"]} for t in body["teams"])
+    assert client.get("/api/competitions/1/1/table").status_code == 404
+
+    ends = client.get(f"/api/matches/{MINI_MATCH_ID}/summary").json()["period_ends"]
+    assert ends == sorted(ends) and len(ends) >= 2 and ends[0] > 0
+
+
+@pytest.mark.data
+def test_euro_table_and_period_ends(euro, client):
+    body = client.get("/api/competitions/55/282/table").json()
+    assert len(body["teams"]) == 24 and body["baseline"]["valid"] is True
+    spain = next(t for t in body["teams"] if t["team_id"] == 772)
+    assert (spain["matches"], spain["goals"], spain["goals_against"]) == (7, 15, 4)
+    final = client.get("/api/matches/3943043/summary").json()["period_ends"]
+    assert len(final) == 2
+    pens = client.get("/api/matches/3941020/summary").json()["period_ends"]
+    assert len(pens) == 4

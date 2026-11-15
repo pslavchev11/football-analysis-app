@@ -9,5 +9,6 @@ export default defineConfig({
     strictPort: true,
     proxy: { '/api': 'http://127.0.0.1:8000' },
   },
-  test: { include: ['src/**/*.test.ts'] },
+  // Dates must not depend on the machine's timezone: run every test west of Greenwich.
+  test: { include: ['src/**/*.test.ts'], env: { TZ: 'America/Los_Angeles' } },
 })

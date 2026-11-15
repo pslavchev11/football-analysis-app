@@ -1,9 +1,14 @@
 import { type RouteObject, createBrowserRouter } from 'react-router'
+import CompetitionTable from './pages/CompetitionTable'
+import { CompetitionCrumb, MatchCrumb, TeamCrumb } from './pages/crumbs'
+import Home from './pages/Home'
+import Hub from './pages/hub/Hub'
+import Match from './pages/Match'
 import NotFound from './pages/NotFound'
 import Placeholder from './pages/Placeholder'
 import Root, { type CrumbHandle } from './pages/Root'
 
-const crumb = (label: string): CrumbHandle => ({ crumb: label })
+const crumb = (label: CrumbHandle['crumb']): CrumbHandle => ({ crumb: label })
 
 const kitRoute: RouteObject = {
   path: 'kit',
@@ -16,9 +21,20 @@ export const router = createBrowserRouter([
     element: <Root />,
     children: [
       {
-        index: true,
+        // Pathless: names the Opponents section in the breadcrumb, linking to "/".
         handle: crumb('Opponents'),
-        element: <Placeholder title="Opponents" message="The opponent hub is not built yet. It is the next plan." />,
+        children: [
+          { index: true, element: <Home /> },
+          {
+            path: 'c/:cid/:sid',
+            handle: crumb(CompetitionCrumb),
+            children: [
+              { index: true, element: <CompetitionTable /> },
+              { path: 'team/:teamId/:tab?', handle: crumb(TeamCrumb), element: <Hub /> },
+            ],
+          },
+          { path: 'match/:matchId', handle: crumb(MatchCrumb), element: <Match /> },
+        ],
       },
       {
         path: 'live',

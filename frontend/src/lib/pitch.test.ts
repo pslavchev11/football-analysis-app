@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { LANES, binIndex, rectToSvg, toSvg } from './pitch'
+import { LANES, binIndex, rectToSvg, toDefensiveFrame, toSvg } from './pitch'
+
+describe('toDefensiveFrame', () => {
+  it('rotates a conceded shot onto the half the scouted team defends', () => {
+    expect(toDefensiveFrame(110, 10)).toEqual([10, 70])
+  })
+
+  it("puts the shooter's left on the scouted team's right", () => {
+    const [, y] = toDefensiveFrame(100, 5)
+    expect(y).toBeGreaterThan(40)
+  })
+})
 
 describe('toSvg', () => {
   it('is the identity in horizontal orientation', () => {

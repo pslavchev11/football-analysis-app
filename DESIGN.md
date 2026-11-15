@@ -93,6 +93,12 @@ The one derived colour is the `TeamBadge` ground, `oklch(0.42 0.07 H)` with the 
 the team id (`team_id * 47 mod 360`); it lives in the `team-hue` utility in `tokens.css`. Tailwind's
 stock palette is removed from the theme, so a colour that is not a token does not compile.
 
+**Print.** Dark grounds do not print. A `@media print` block at the end of `tokens.css` (the one
+sanctioned place for extra literal colours) redefines the surface, line and ink tokens for paper:
+ground, panel and raised `#ffffff`; line `#cccccc`, line-strong `#888888`; ink `#000000`, ink-2
+`#333333`, ink-3 `#555555`. The rail, top bar, hub tabs and findings rail are `print:hidden`, so
+the Report tab prints as black text on white with no navigation.
+
 ## 3. Typography
 
 Two families. Archivo Variable is the interface and the display face; JetBrains Mono Variable is

@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useContext } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import { DATA_ATTRIBUTION } from './NavRail'
+import { TopBarSlotContext } from './topBarSlot'
 
-export type Crumb = { label: string; to?: string }
+export type Crumb = { label: ReactNode; to?: string }
 
 export function Breadcrumb({ items }: { items: Crumb[] }) {
   return (
@@ -11,7 +13,7 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
         {items.map((item, i) => {
           const last = i === items.length - 1
           return (
-            <li key={`${item.label}-${i}`} className="flex min-w-0 items-center gap-2">
+            <li key={i} className="flex min-w-0 items-center gap-2">
               {i > 0 && (
                 <span aria-hidden className="text-ink-3">
                   /
@@ -43,7 +45,7 @@ type TopBarProps = {
 
 export function TopBar({ left, children }: TopBarProps) {
   return (
-    <header className="flex min-w-0 items-center justify-between gap-4 border-b border-line px-4">
+    <header className="flex min-w-0 items-center justify-between gap-4 border-b border-line px-4 print:hidden">
       {left}
       <div className="flex shrink-0 items-center gap-3">
         {children}
@@ -51,4 +53,11 @@ export function TopBar({ left, children }: TopBarProps) {
       </div>
     </header>
   )
+}
+
+
+/** Puts page controls, such as the hub's sample control, into the right side of the top bar. */
+export function TopBarActions({ children }: { children: ReactNode }) {
+  const slot = useContext(TopBarSlotContext)
+  return slot ? createPortal(children, slot) : null
 }

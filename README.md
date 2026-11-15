@@ -142,14 +142,22 @@ the backend on port 8000.
   must not be installed here.
 
 - **Impeccable** provides `/impeccable critique`, `/impeccable audit` and a deterministic detector.
-  With the dev server running, check a UI change with `make design-check`, or without make, from
-  the **repo root** (the detector reads `.impeccable/config.json` and `DESIGN.md` from the working
-  directory):
+  With the API (`make api`) and the dev server running, check a UI change with `make design-check`,
+  or without make, from the **repo root** (the detector reads `.impeccable/config.json` and
+  `DESIGN.md` from the working directory):
 
   ```
+  curl -f http://127.0.0.1:8000/api/health
   npx -y impeccable detect frontend/src/
   npx -y impeccable detect http://localhost:5173/kit
+  npx -y impeccable detect http://localhost:5173/c/55/282
+  npx -y impeccable detect http://localhost:5173/c/55/282/team/772
+  npx -y impeccable detect http://localhost:5173/c/55/282/team/772/chances
+  npx -y impeccable detect http://localhost:5173/match/3943043
   ```
+
+  The app routes need the API: without it they render their error state and pass trivially, so the
+  check refuses to run. The kit's `LiveDot` exception is keyed to port 5173.
 
   Exit code 0 is clean, 2 means findings, 1 means a target could not be scanned. The source scan is
   regex only; the URL scan is the real check and needs Chrome or Edge. Detector exceptions live in

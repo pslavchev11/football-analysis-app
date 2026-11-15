@@ -79,3 +79,19 @@
 /* TeamBadge ground: one fixed lightness and chroma, hue from the team id (set as --team-hue).
    Derived, so it is not a named colour token; ink text on it is at least 6:1 at every hue. */
 @utility team-hue { background-color: oklch(0.42 0.07 var(--team-hue, 165)); }
+
+/* Print (the Report tab). Dark grounds do not print, so the surface and ink tokens flip to dark
+   text on white. These are the only literal colours outside @theme; DESIGN.md declares them. */
+@media print {
+  :root {
+    --color-ground: #ffffff;
+    --color-panel: #ffffff;
+    --color-raised: #ffffff;
+    --color-line: #cccccc;
+    --color-line-strong: #888888;
+    --color-ink: #000000;
+    --color-ink-2: #333333;
+    --color-ink-3: #555555;
+  }
+  html { color-scheme: light; }
+}

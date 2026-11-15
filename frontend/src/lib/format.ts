@@ -26,13 +26,4 @@ export function monogram(name: string): string {
   return letters.toUpperCase()
 }
 
-/** "Left Center Back" -> "LCB", "Right Wing" -> "RW", "Goalkeeper" -> "GK". */
-export function positionAbbr(position: string): string {
-  if (position === 'Goalkeeper') return 'GK'
-  return position
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase()
-}
+export { positionAbbr } from './positions'
