@@ -116,6 +116,7 @@ def test_session_follows_the_wall_clock(mini_ingested, provider):
     session = provider.start(MINI_MATCH_ID, speed=60)
     t1 = replay.match_clock(MINI_MATCH_ID).t1
     assert provider.get_match(session.session_id).status == "LIVE"
+    assert [m.match_id for m in provider.list_matches(None, None)] == [session.session_id]
     provider.clock.now += t1 / 60 + 1
     assert provider.get_match(session.session_id).status == "HT"
     assert provider.position(session) == (t1, True)
@@ -125,9 +126,15 @@ def test_session_follows_the_wall_clock(mini_ingested, provider):
     final = provider.get_match(session.session_id)
     assert (final.status, final.match_id, final.statsbomb_match_id) == ("FT", session.session_id,
                                                                         MINI_MATCH_ID)
-    assert [m.match_id for m in provider.list_matches(None, None)] == [session.session_id]
-    provider.clock.now += replay.LISTED_AFTER_FT  # a finished replay is not a fixture for long
-    assert provider.list_matches(None, None) == []
+    assert provider.list_matches(None, None) == []  # a finished replay is not a fixture
+
+
+def test_late_start_is_listed_behind_newer_finished_sessions(mini_ingested, provider):
+    late = provider.start(MINI_MATCH_ID, speed=1, start_minute=60)  # its started_at is in the past
+    for _ in range(15):
+        provider.start(MINI_MATCH_ID, speed=120, start_minute=120)  # over at once
+    provider.clock.now += 30
+    assert [m.match_id for m in provider.list_matches(None, None)] == [late.session_id]
 
 
 def test_start_minute_and_validation(mini_ingested, provider):
@@ -165,7 +172,7 @@ def test_replay_api(mini_ingested, client, provider):
     assert client.get(f"/api/live/replay/{sid}/insight", params={"team_id": 1}).status_code == 404
     listed = client.get("/api/live/matches", params={"start": "2026-11-15T00:00:00Z",
                                                      "end": "2026-11-16T00:00:00Z", "provider": "replay"})
-    assert [m["match_id"] for m in listed.json()["matches"]] == [sid]
+    assert listed.json() == {"matches": [], "errors": []}  # finished by now
     assert client.get("/api/live/matches/replay/unknown").status_code == 404
     assert client.get("/api/live/replay/unknown/summary").status_code == 404
 

@@ -7,9 +7,9 @@ const TONE: Record<ProviderState, TagTone> = { live: 'strong', delayed: 'warn', 
 /** One item per source: what it is, whether it is on, and how much of its request budget is used. */
 export function ProviderStrip({ providers }: { providers: ProviderInfo[] }) {
   return (
-    <ul aria-label="Data sources" className="grid grid-cols-2 border-b border-line desk:grid-cols-5">
+    <ul className="grid grid-cols-2 gap-px border-b border-line bg-line desk:grid-cols-5">
       {providers.map((p) => (
-        <li key={p.name} className="min-w-0 border-line px-4 py-3 not-last:border-r max-desk:border-b">
+        <li key={p.name} className="min-w-0 bg-ground px-4 py-3 max-desk:last:odd:col-span-2">
           <p className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">{p.label}</span>
             <Tag tone={TONE[p.state]}>{providerStateLabel(p)}</Tag>

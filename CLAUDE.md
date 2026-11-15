@@ -109,8 +109,9 @@ data/           gitignored: raw/statsbomb (downloaded JSON), parquet/, app.db (l
   team's **earlier** matches and the baseline), and needs at least two earlier matches.
 - A live UTC kick-off is shown on the user's clock (`lib/time.ts`); the frontend sends its local
   day as a UTC range. This is the opposite of StatsBomb's `kick_off`, which is never converted.
-- `LiveDot` pulses only for a match in play on a source that is neither delayed nor stale
-  (`lib/live.ts` `isPulsing`). One `EventSource` per page, closed on unmount and at full time.
+- `LiveDot` pulses only for a real match in play on a source that is neither delayed nor stale
+  (`lib/live.ts` `isPulsing`); a replay says "Replay 67'" and never pulses or reads as "Live".
+  A finished replay is not listed as a fixture (it would give away the ending). One `EventSource` per page, closed on unmount and at full time.
 
 ## Frontend and design rules
 
@@ -156,7 +157,9 @@ pass; no literal colours or font sizes in components. `make design-check` needs 
 detector from the repo root (it reads `.impeccable/config.json` from the working directory, so a run
 from `frontend/` silently drops the ignores);
 the only pre-approved detector ignores are the pitch SVG (`shape-assembled-illustration`: it is a
-data graphic) and `LiveDot` (`pulsing-dot`: tied to live data, on the kit and under `/live`).
+data graphic) and `LiveDot` (`pulsing-dot`: tied to live data, on the kit and under `/live`). The
+detector cannot scan a page with an open event stream (it waits for the network to go idle), so
+`design-check` scans a replay that is already at full time.
 
 ## Working here
 

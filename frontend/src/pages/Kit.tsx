@@ -387,13 +387,14 @@ export default function Kit() {
         </div>
       </Section>
 
-      <Section title="Match centre" note="The final 77 minutes into a replay, and fixtures as OpenLigaDB served them. A delayed or stale match never pulses.">
+      <Section title="Match centre" note="The final 77 minutes into a replay, and fixtures as OpenLigaDB served them. A replay, a delayed source and a stale one never pulse.">
         <div className="grid gap-x-8 gap-y-6 desk:grid-cols-2">
           <div className="min-w-0 border-t border-line">
             <ProviderStrip providers={LIVE_PROVIDERS} />
             <FixtureList matches={LIVE_FIXTURES} />
             <div className="flex flex-wrap items-center gap-5 px-4 py-3">
               <MatchStatus match={LIVE_FINAL} />
+              <MatchStatus match={{ ...LIVE_FINAL, provider: 'openligadb' }} />
               <MatchStatus match={{ ...LIVE_FINAL, delayed: true }} />
               <MatchStatus match={{ ...LIVE_FINAL, status: 'HT', minute_label: null }} />
               <MatchStatus match={{ ...LIVE_FINAL, status: 'FT', minute_label: null }} />

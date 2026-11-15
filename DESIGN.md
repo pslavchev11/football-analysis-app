@@ -151,10 +151,10 @@ Primitives (`frontend/src/components/ui`):
 
 Match centre (`frontend/src/components/live`):
 
-- `ProviderStrip`: one item per data source: name, state as a tag (Live, Ready, On demand, Delayed, Key needed, Off), request budget used, a one-line note.
+- `ProviderStrip` (below the fixtures: it is diagnostics, not content): one item per data source: name, state as a tag (Live, Ready, On demand, Delayed, Key needed, Off), request budget used, a one-line note.
 - `FixtureList`: the day's fixtures under a `panel` heading per competition; kick-off on the user's clock, home right-aligned to the score, state at the row's end. A row is a link.
-- `MatchStatus`: `LiveDot` with the state in words. It pulses only for a match in play on a source that is neither delayed nor stale.
-- `IncidentTimeline`: goals, cards and substitutions in time order, home left of the minute and away right; each says what it is in words, with an icon.
+- `MatchStatus`: `LiveDot` with the state in words. It pulses only for a real match in play on a source that is neither delayed nor stale; a replay in play reads "Replay 67'" and does not pulse.
+- `IncidentTimeline`: goals, cards and substitutions in match order (newest first while in play), home left of the minute and away right; each says what it is in words, with an icon.
 - `HalftimeInsight`: up to three statements for one team, each with this half's number and the usual one; says so when there are too few earlier matches.
 - `ReplayLauncher`: competition, match, speed, start minute and the screen's one primary button.
 

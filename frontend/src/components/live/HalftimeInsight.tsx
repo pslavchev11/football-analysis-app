@@ -35,7 +35,7 @@ export function HalftimeInsight({ team, data, error }: HalftimeInsightProps) {
               <p className="font-semibold text-pretty">{insight.clause}</p>
               <p className="mt-0.5 text-sm text-ink-2">
                 {insight.label}
-                {insight.unit === 'per 90' && ' per 90'}: <span className="num text-ink">{shown(insight.now, insight)}</span> this half, usual{' '}
+                {insight.unit === 'per 90' && ' per 90'}: <span className="num text-ink">{shown(insight.now, insight)}</span> in the first half, usual{' '}
                 <span className="num text-ink">{shown(insight.usual, insight)}</span>
               </p>
             </li>

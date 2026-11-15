@@ -64,6 +64,16 @@ export function XgTimeline({ home, away, periodEnds, until, minEnd = 0 }: XgTime
 
   return (
     <div ref={box} className="w-full">
+      <ul aria-hidden className="mb-1 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
+        {series.map((s) => (
+          <li key={s.teamId} className="flex items-center gap-2">
+            <svg width={16} height={2} className="shrink-0">
+              <line x1={0} x2={16} y1={1} y2={1} strokeWidth={2} className={s.line} />
+            </svg>
+            {s.name} <span className="num text-ink">{total(s)}</span>
+          </li>
+        ))}
+      </ul>
       <svg
         width={width}
         height={HEIGHT}

@@ -181,7 +181,7 @@ def test_season_is_named_by_its_starting_year():
 def test_truncated_body_is_an_error_entry_not_an_exception(monkeypatch, mini_ingested):
     truncated = recorded("openligadb_matchday.json")[:500]
     reg = registry(Net({"/getmatchdata/": truncated}), MATCHDAY_1, monkeypatch)
-    session = reg.replay.start(900001, 60)
+    session = reg.replay.start(900001, 1)
     matches, errors = reg.list_matches(*day(MATCHDAY_1))
     assert [m.provider for m in matches] == ["replay"] and matches[0].match_id == session.session_id
     assert [e["provider"] for e in errors] == ["openligadb"]

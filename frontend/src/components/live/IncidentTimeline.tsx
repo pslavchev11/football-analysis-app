@@ -25,7 +25,7 @@ function Entry({ incident, align }: { incident: Incident; align: 'left' | 'right
         <span className={cx('block truncate', isGoal(incident.kind) && 'font-semibold')} title={incident.player ?? undefined}>
           {incident.player ?? 'Unknown player'}
         </span>
-        <span className="block truncate text-xs text-ink-3">
+        <span className="block text-xs text-pretty text-ink-3">
           {kind.word}
           {incident.detail && `, ${incident.detail}`}
         </span>
@@ -40,13 +40,16 @@ type IncidentTimelineProps = {
   away: string
   /** False when the source (or its free tier) cannot supply goals and cards at all. */
   available: boolean
+  /** While a match is in play the latest incident is the one that matters, so it leads. */
+  newestFirst?: boolean
 }
 
 /**
- * Goals, cards and substitutions down the page, newest last: the home side's on the left of the
- * minute, the away side's on the right. Every entry says what it is in words; the icon repeats it.
+ * Goals, cards and substitutions down the page in match order (or newest first while in play):
+ * the home side's on the left of the minute, the away side's on the right. Every entry says what
+ * it is in words; the icon repeats it.
  */
-export function IncidentTimeline({ incidents, home, away, available }: IncidentTimelineProps) {
+export function IncidentTimeline({ incidents, home, away, available, newestFirst = false }: IncidentTimelineProps) {
   const heading = (
     <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_minmax(0,1fr)] border-b border-line px-3 pt-3 pb-1.5 text-xs font-semibold tracking-[0.04em] text-ink-2 uppercase">
       <span className="truncate text-right">{home}</span>
@@ -62,7 +65,7 @@ export function IncidentTimeline({ incidents, home, away, available }: IncidentT
       </section>
     )
   }
-  const ordered = [...incidents].sort((a, b) => a.sort_key - b.sort_key)
+  const ordered = [...incidents].sort((a, b) => (newestFirst ? b.sort_key - a.sort_key : a.sort_key - b.sort_key))
   return (
     <section aria-label="Match incidents">
       {heading}

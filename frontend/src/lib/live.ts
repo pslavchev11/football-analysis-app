@@ -14,17 +14,21 @@ const STATUS_WORDS: Record<LiveMatch['status'], string> = {
   UNKNOWN: 'Status unknown',
 }
 
-/** "Live 67'", "HT", "FT": the words for a match's state. */
-export function statusLabel(match: Pick<LiveMatch, 'status' | 'minute_label'>): string {
-  return match.status === 'LIVE' && match.minute_label ? `Live ${match.minute_label}` : STATUS_WORDS[match.status]
+type StatusInput = Pick<LiveMatch, 'status' | 'minute_label'> & { provider?: string }
+
+/** "Live 67'", "HT", "FT": the words for a match's state. A replay in play says "Replay 67'". */
+export function statusLabel(match: StatusInput): string {
+  if (match.status !== 'LIVE') return STATUS_WORDS[match.status]
+  const word = match.provider === 'replay' ? 'Replay' : 'Live'
+  return match.minute_label ? `${word} ${match.minute_label}` : word
 }
 
 /**
- * Whether the live dot may pulse: only for a match in play on a source that is really live. A
- * pulse on delayed or stale scores would tell a coach something untrue.
+ * Whether the live dot may pulse: only for a real match in play on a source that is really live.
+ * A pulse on delayed or stale scores, or on a replay, would tell a coach something untrue.
  */
-export function isPulsing(match: Pick<LiveMatch, 'status' | 'delayed' | 'stale'>): boolean {
-  return match.status === 'LIVE' && !match.delayed && !match.stale
+export function isPulsing(match: Pick<LiveMatch, 'status' | 'delayed' | 'stale'> & { provider?: string }): boolean {
+  return match.status === 'LIVE' && !match.delayed && !match.stale && match.provider !== 'replay'
 }
 
 /** "2–1", "0–0 (3–0 pens)", or "v" before kick-off. Shootout kicks are never added to the score. */

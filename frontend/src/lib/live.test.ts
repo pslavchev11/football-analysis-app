@@ -40,6 +40,8 @@ describe('statusLabel and isPulsing', () => {
   it('words every state', () => {
     expect(statusLabel(match({ status: 'LIVE', minute_label: "67'" }))).toBe("Live 67'")
     expect(statusLabel(match({ status: 'LIVE' }))).toBe('Live')
+    expect(statusLabel(match({ status: 'LIVE', minute_label: "67'", provider: 'replay' }))).toBe("Replay 67'")
+    expect(statusLabel(match({ status: 'FT', provider: 'replay' }))).toBe('FT')
     expect(statusLabel(match({ status: 'HT' }))).toBe('HT')
     expect(statusLabel(match({ status: 'UNKNOWN' }))).toBe('Status unknown')
   })
@@ -48,6 +50,7 @@ describe('statusLabel and isPulsing', () => {
     expect(isPulsing(match({ status: 'LIVE' }))).toBe(true)
     expect(isPulsing(match({ status: 'LIVE', delayed: true }))).toBe(false)
     expect(isPulsing(match({ status: 'LIVE', stale: true }))).toBe(false)
+    expect(isPulsing(match({ status: 'LIVE', provider: 'replay' }))).toBe(false)
     expect(isPulsing(match({ status: 'HT' }))).toBe(false)
     expect(isPulsing(match({ status: 'FT' }))).toBe(false)
   })

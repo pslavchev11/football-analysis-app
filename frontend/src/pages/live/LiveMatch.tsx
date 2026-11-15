@@ -192,7 +192,7 @@ export default function LiveMatch() {
 
   const m = match.data
   const ids = summary.data && { home: summary.data.match.home.id, away: summary.data.match.away.id }
-  const timeline = <IncidentTimeline incidents={m.incidents} home={m.home.name} away={m.away.name} available={m.has_incidents} />
+  const timeline = <IncidentTimeline incidents={m.incidents} home={m.home.name} away={m.away.name} available={m.has_incidents} newestFirst={m.status === 'LIVE' || m.status === 'HT'} />
 
   return (
     <>

@@ -65,20 +65,12 @@ export default function LiveIndex() {
   const seasonMatches = useCompetitionMatches(cid, sid)
 
   const apiFootball = providers.data?.find((p) => p.name === 'api_football')
+  // A replay has no date of its own: it is listed with today's matches, not on other days.
+  const listed = fixtures.data?.matches.filter((m) => m.provider !== 'replay' || day === today)
 
   return (
     <>
       <PageHeader title="Match centre" meta={<span className="num">{formatDay(day)}</span>} />
-
-      {providers.error ? (
-        <QueryError error={providers.error} onRetry={() => void providers.refetch()} />
-      ) : providers.data ? (
-        <ProviderStrip providers={providers.data} />
-      ) : (
-        <div role="status" aria-label="Loading sources" className="border-b border-line px-4 py-3">
-          <Skeleton className="h-10 w-full" />
-        </div>
-      )}
 
       {competitions.data && competitions.data.length > 0 ? (
         <ReplayLauncher
@@ -130,9 +122,9 @@ export default function LiveIndex() {
 
       {fixtures.error ? (
         <QueryError error={fixtures.error} onRetry={() => void fixtures.refetch()} />
-      ) : !fixtures.data ? (
+      ) : !listed ? (
         <SkeletonRows count={8} />
-      ) : fixtures.data.matches.length === 0 ? (
+      ) : listed.length === 0 ? (
         <EmptyState
           message="No matches on this day."
           action={
@@ -144,8 +136,21 @@ export default function LiveIndex() {
           }
         />
       ) : (
-        <FixtureList matches={fixtures.data.matches} />
+        <FixtureList matches={listed} />
       )}
+
+      <section aria-label="Data sources" className="mt-6 border-t border-line">
+        <h2 className="border-b border-line bg-panel px-4 py-1.5 text-sm font-semibold text-ink-2">Data sources</h2>
+      {providers.error ? (
+          <QueryError error={providers.error} onRetry={() => void providers.refetch()} />
+        ) : providers.data ? (
+          <ProviderStrip providers={providers.data} />
+        ) : (
+          <div role="status" aria-label="Loading sources" className="border-b border-line px-4 py-3">
+            <Skeleton className="h-10 w-full" />
+          </div>
+        )}
+      </section>
     </>
   )
 }

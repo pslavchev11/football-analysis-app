@@ -135,7 +135,12 @@ export function useMatchStream(provider: string, matchId: string, enabled: boole
     const source = new EventSource(url)
     source.addEventListener('open', () => report('open'))
     source.addEventListener('snapshot', (event) => {
-      const snapshot = JSON.parse((event as MessageEvent<string>).data) as LiveMatch
+      let snapshot: LiveMatch
+      try {
+        snapshot = JSON.parse((event as MessageEvent<string>).data) as LiveMatch
+      } catch {
+        return // a frame cut off mid-flight: the next snapshot is whole and replaces everything
+      }
       client.setQueryData(liveMatchKey(provider, matchId), snapshot)
       if (snapshot.status === 'FT') {
         source.close() // the server ends the stream here; without this the browser would reconnect
