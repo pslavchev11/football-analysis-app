@@ -6,12 +6,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ...analytics import charts
 from ...analytics.baseline import get_baseline
-from ...analytics.players import ATTRIBUTES, ATTRIBUTES_NOTE, player_table
+from ...analytics.players import ATTRIBUTES, ATTRIBUTES_NOTE
 from ...analytics.profile import build_profile
-from ...analytics.scope import Scope, competition_scope, team_scope
-from ...findings.engine import evaluate
+from ...analytics.scope import Scope, team_scope
+from ...findings.assemble import team_findings, team_players
 from ...findings.report import build_report
-from ...findings.rules import Finding
 
 router = APIRouter()
 
@@ -44,17 +43,6 @@ def _profile(s: Sample) -> dict:
         raise HTTPException(404, str(e)) from e
 
 
-def _players(s: Sample) -> list[dict]:
-    # Attributes describe the player over the whole competition-season, whatever the sample is.
-    # Where there is no league to compare against, there are no attributes either.
-    cid, sid = s.scope.competition_id, s.scope.season_id
-    return player_table(s.scope, competition_scope(cid, sid) if get_baseline(cid, sid).valid else None)
-
-
-def _findings(s: Sample, profile: dict) -> list[Finding]:
-    return evaluate(profile, charts.formations(s.scope), _players(s))
-
-
 @router.get("/teams/{team_id}/profile")
 def get_profile(s: Sample = Depends(sample)) -> dict:
     return _profile(s)
@@ -62,7 +50,7 @@ def get_profile(s: Sample = Depends(sample)) -> dict:
 
 @router.get("/teams/{team_id}/findings")
 def get_findings(s: Sample = Depends(sample)) -> list[dict]:
-    return [f.to_dict() for f in _findings(s, _profile(s))]
+    return [f.to_dict() for f in team_findings(_profile(s), s.scope)]
 
 
 @router.get("/teams/{team_id}/players")
@@ -73,7 +61,7 @@ def get_players(s: Sample = Depends(sample)) -> dict:
         "attributes_available": baseline.valid,
         "attributes_reason": baseline.reason,
         "attributes": [{"key": key, "label": label} for key, label, _ in ATTRIBUTES],
-        "players": _players(s),
+        "players": team_players(s.scope),
     }
 
 
@@ -89,4 +77,4 @@ def get_chart(name: str, s: Sample = Depends(sample),
 @router.get("/teams/{team_id}/report")
 def get_report(s: Sample = Depends(sample)) -> dict:
     profile = _profile(s)
-    return build_report(profile, _findings(s, profile))
+    return build_report(profile, team_findings(profile, s.scope))

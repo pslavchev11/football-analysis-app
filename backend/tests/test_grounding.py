@@ -40,6 +40,12 @@ def test_a_line_must_cite_something_that_exists():
         "unknown_id:F99", "unknown_id:P77"]
 
 
+def test_a_possessive_is_the_same_name():
+    assert check("Most of Spain's entries come down the left, 46% of them.", ["F07"]) == []
+    assert check("Limit Yamal’s touches on the ball early.", ["F19"]) == []
+    assert check("Limit Pedri's touches on the ball early.", ["F19"]) == ["name:Pedri"]
+
+
 def test_numbers():
     assert numbers_in("U21, F07 and P03 hold no numbers") == set()
     assert numbers_in("1,33 xG and 10,000 fans") == {"1.33", "10.000"}  # decimal commas normalised

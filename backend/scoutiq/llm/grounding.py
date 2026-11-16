@@ -18,6 +18,7 @@ ALWAYS_ALLOWED_NUMBERS = {"90"}  # "per 90"
 WORD = re.compile(r"[A-Z][\w'’-]+")
 FOOTBALL_TERMS = {"PPDA", "xG", "npxG", "xA", "VAR"}  # capitalised terms that are not names
 STRIP = ".,;:()\"'"
+POSSESSIVE = re.compile(r"['’]s$")
 
 
 def numbers_in(text: str) -> set[str]:
@@ -40,7 +41,7 @@ def names_in(text: str) -> set[str]:
     out = set()
     for sent in re.split(r"(?<=[.!?:])\s+", text):
         for w in sent.split()[1:]:  # the sentence-initial word is capitalised anyway
-            w = w.strip(STRIP)
+            w = POSSESSIVE.sub("", w.strip(STRIP))  # "Spain's left" is about Spain
             if WORD.fullmatch(w) and not ID.fullmatch(w):
                 out.add(w)
     return out
