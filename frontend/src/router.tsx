@@ -1,11 +1,12 @@
 import { type RouteObject, createBrowserRouter } from 'react-router'
 import CompetitionTable from './pages/CompetitionTable'
-import { CompetitionCrumb, MatchCrumb, TeamCrumb } from './pages/crumbs'
+import { CompetitionCrumb, LiveMatchCrumb, MatchCrumb, TeamCrumb } from './pages/crumbs'
 import Home from './pages/Home'
 import Hub from './pages/hub/Hub'
+import LiveIndex from './pages/live/LiveIndex'
+import LiveMatch from './pages/live/LiveMatch'
 import Match from './pages/Match'
 import NotFound from './pages/NotFound'
-import Placeholder from './pages/Placeholder'
 import Root, { type CrumbHandle } from './pages/Root'
 
 const crumb = (label: CrumbHandle['crumb']): CrumbHandle => ({ crumb: label })
@@ -39,7 +40,10 @@ export const router = createBrowserRouter([
       {
         path: 'live',
         handle: crumb('Live'),
-        element: <Placeholder title="Live" message="The live match centre is not built yet." />,
+        children: [
+          { index: true, element: <LiveIndex /> },
+          { path: ':provider/:matchId', handle: crumb(LiveMatchCrumb), element: <LiveMatch /> },
+        ],
       },
       ...(import.meta.env.DEV ? [kitRoute] : []),
       { path: '*', handle: crumb('Not found'), element: <NotFound /> },

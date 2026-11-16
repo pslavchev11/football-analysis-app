@@ -146,6 +146,17 @@ Primitives (`frontend/src/components/ui`):
 - `FindingRow`: in briefing order: the kind as an icon and a word (Strength in volt, Weakness in `bad`, Tendency), the title, the implication, then the numbers; a "Clear" or "Notable" tag, confidence with the sample size (always shown, `warn` when low), stable ID; a button when it leads to evidence.
 - `EmptyState`, `ErrorState`, `Skeleton` / `SkeletonRows`: one line and one action; the message and Retry; placeholders at real row height, no spinners.
 - `LiveDot`: an 8px dot that pulses only while a match is live, always with a text label.
+- `Field`, `Select`, `TextInput`: a form control with its label always visible above it; 32px high,
+  `raised` ground, `line-strong` border. Numbers and dates are set in the numeric face.
+
+Match centre (`frontend/src/components/live`):
+
+- `ProviderStrip` (below the fixtures: it is diagnostics, not content): one item per data source: name, state as a tag (Live, Ready, On demand, Delayed, Key needed, Off), request budget used, a one-line note.
+- `FixtureList`: the day's fixtures under a `panel` heading per competition; kick-off on the user's clock, home right-aligned to the score, state at the row's end. A row is a link.
+- `MatchStatus`: `LiveDot` with the state in words. It pulses only for a real match in play on a source that is neither delayed nor stale; a replay in play reads "Replay 67'" and does not pulse.
+- `IncidentTimeline`: goals, cards and substitutions in match order (newest first while in play), home left of the minute and away right; each says what it is in words, with an icon.
+- `HalftimeInsight`: up to three statements for one team, each with this half's number and the usual one; says so when there are too few earlier matches.
+- `ReplayLauncher`: competition, match, speed, start minute and the screen's one primary button.
 
 ## 6. The Pitch
 

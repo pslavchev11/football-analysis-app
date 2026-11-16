@@ -13,15 +13,17 @@ backend/scoutiq/
   ingest/       StatsBomb JSON -> Parquet (the only writer of data/parquet)
   analytics/    scope prelude, team metrics, baseline, players, charts, profile
   findings/     rule table, pure engine, deterministic report
+  live/         match day: provider adapters, SQLite cache and budgets, replay, halftime insight
   api/          FastAPI app, routers under /api
 backend/tests/  offline tests on synthetic fixtures + `data`-marked tests on real Euro 2024
+backend/scripts/record_fixture.py   saves a real provider response into tests/fixtures/live
 frontend/src/
   styles/tokens.css   the design tokens (the only place colours and sizes are defined)
   lib/                pitch geometry, formatting, sorting, API types; unit-tested
-  components/         shell/ (frame), ui/ (primitives), pitch/ (Pitch and its layers)
+  components/         shell/ (frame), ui/ (primitives), pitch/ (Pitch and its layers), live/
   pages/              route components; Kit.tsx is the kitchen sink at /kit
   fixtures/kit.ts     real Euro 2024 values for the kit
-data/           gitignored: raw/statsbomb (downloaded JSON), parquet/
+data/           gitignored: raw/statsbomb (downloaded JSON), parquet/, app.db (live cache, SQLite)
 ```
 
 ## Conventions
@@ -78,6 +80,39 @@ data/           gitignored: raw/statsbomb (downloaded JSON), parquet/
 - The API returns `null` for a metric with a zero denominator; never 0 and never NaN.
 - "Pass share" is a pass-count proxy. Do not label it possession.
 
+## Live rules
+
+- **Provider keys stay server-side.** They are read through `live/settings.py` (environment, then
+  `.env`), sent as headers, never put in a URL (the URL is the cache key), never returned by the
+  API and never logged. The browser only talks to `/api/live/*`.
+- **Every provider request goes through `HttpCache.get_or_fetch`**, which checks the budget and
+  falls back to the stale body. Do not call `httpx` directly from an adapter. TTLs come from
+  `live/policy.py` and depend on what the response contains.
+- **`TeamSide.score` never includes shootout kicks.** Feeds differ: OpenLigaDB stores kicks as
+  goals with a running total, football-data.org adds them to `fullTime`. Each adapter has a
+  shootout test; add one for any new adapter before trusting a score field.
+- **Write a mapper against a recorded response** (`scripts/record_fixture.py`), not from memory.
+  `football_data.py` and `api_football.py` are documentation-only so far and say so; their
+  recorded-fixture tests skip until a key is available. Provider tests never touch the network
+  (`httpx.MockTransport`), and `fixtures/live` holds response bodies only, never headers or keys.
+- A provider never raises on unexpected JSON: `map_all` skips the one bad match and marks the
+  provider degraded. A failing provider is an entry in `errors`, never a failed request.
+- **Do not link live fixtures to StatsBomb teams.** Nobody shares IDs and names differ; a wrong
+  fuzzy match would attach the wrong opponent profile.
+- `app.db` is SQLite with one connection per thread (`live/db.py`). Never share a connection.
+- Replay state is derived from the wall clock (`match_time`); nothing runs in the background.
+  Pass match time in (`snapshot(match_id, t)`) and never sleep in a test. A replay's analytics
+  use a scope with `max_t`; its `kickoff_utc` is null because StatsBomb kick-offs are venue-local.
+- Minute labels come from an event's own period and minute (`45+2'`), never from `t_abs`, and
+  count from 1 (StatsBomb minute 46 is the 47th minute).
+- Halftime insight compares first half with first halves (`max_period = 1` for the match, the
+  team's **earlier** matches and the baseline), and needs at least two earlier matches.
+- A live UTC kick-off is shown on the user's clock (`lib/time.ts`); the frontend sends its local
+  day as a UTC range. This is the opposite of StatsBomb's `kick_off`, which is never converted.
+- `LiveDot` pulses only for a real match in play on a source that is neither delayed nor stale
+  (`lib/live.ts` `isPulsing`); a replay says "Replay 67'" and never pulses or reads as "Live".
+  A finished replay is not listed as a fixture (it would give away the ending). One `EventSource` per page, closed on unmount and at full time.
+
 ## Frontend and design rules
 
 `frontend/` is a Vite + React + TypeScript SPA styled with Tailwind 4. `DESIGN.md` is the design
@@ -122,7 +157,9 @@ pass; no literal colours or font sizes in components. `make design-check` needs 
 detector from the repo root (it reads `.impeccable/config.json` from the working directory, so a run
 from `frontend/` silently drops the ignores);
 the only pre-approved detector ignores are the pitch SVG (`shape-assembled-illustration`: it is a
-data graphic) and `LiveDot` (`pulsing-dot`: tied to live data).
+data graphic) and `LiveDot` (`pulsing-dot`: tied to live data, on the kit and under `/live`). The
+detector cannot scan a page with an open event stream (it waits for the network to go idle), so
+`design-check` scans a replay that is already at full time.
 
 ## Working here
 

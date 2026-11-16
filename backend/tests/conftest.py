@@ -36,6 +36,21 @@ def _fresh_analytics_caches():
     analytics.clear_caches()
 
 
+@pytest.fixture(autouse=True)
+def _isolated_app_state(tmp_path_factory, monkeypatch):
+    """The live layer's SQLite file and the ``.env`` fallback never touch the developer's own:
+    a test must not spend a real request budget, read a real key or leave replay sessions behind."""
+    from scoutiq.live import db
+
+    state = tmp_path_factory.mktemp("app-state")
+    monkeypatch.setattr(config, "APP_DB", state / "app.db")
+    monkeypatch.setattr(config, "ENV_FILE", state / ".env")
+    for name in ("FOOTBALL_DATA_TOKEN", "API_FOOTBALL_KEY", "SCOUTIQ_ENABLE_ESPN"):
+        monkeypatch.delenv(name, raising=False)
+    yield
+    db.close()
+
+
 @pytest.fixture
 def data_dir(tmp_path, monkeypatch):
     """An empty, isolated data dir; the store is re-pointed at it and restored afterwards."""
