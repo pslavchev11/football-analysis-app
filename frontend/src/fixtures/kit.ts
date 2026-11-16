@@ -3,6 +3,7 @@
  * the ingested Euro 2024 set (competition 55, season 282) and is in the shape the API serves.
  * Do not add invented values; re-read them from the API if the analytics change.
  */
+import type { InsightResponse, LiveMatch, ProviderInfo } from '../api/live'
 import type { EntryZones, Finding, HeatGrid, Metric, PassNetwork, Player, Shot } from '../lib/types'
 
 export const SPAIN = { id: 772, name: 'Spain' } as const
@@ -260,3 +261,79 @@ export const ENTRIES: EntryZones = {
   centre: { count: 94, pct: 19.5 },
   right: { count: 164, pct: 34.0 },
 }
+
+/** The final as the replay provider serves it 77 minutes in (session started at minute 76). */
+export const LIVE_FINAL: LiveMatch = {
+  provider: 'replay',
+  match_id: '728aeb4bf0a1',
+  competition: 'UEFA Euro 2024',
+  kickoff_utc: null,
+  status: 'LIVE',
+  minute_label: "77'",
+  home: { name: 'Spain', short_name: null, score: 1 },
+  away: { name: 'England', short_name: null, score: 1 },
+  shootout: null,
+  incidents: [
+    { minute_label: "25'", sort_key: 24.643, kind: 'yellow', side: 'away', player: 'Harry Kane', detail: null },
+    { minute_label: "30'", sort_key: 29.952, kind: 'yellow', side: 'home', player: 'Daniel Olmo', detail: null },
+    { minute_label: "46'", sort_key: 47.045, kind: 'sub', side: 'home', player: 'Martín Zubimendi', detail: 'for Rodri' },
+    { minute_label: "47'", sort_key: 48.211, kind: 'goal', side: 'home', player: 'Nico Williams', detail: null },
+    { minute_label: "53'", sort_key: 54.568, kind: 'yellow', side: 'away', player: 'John Stones', detail: null },
+    { minute_label: "61'", sort_key: 62.742, kind: 'sub', side: 'away', player: 'Ollie Watkins', detail: 'for Harry Kane' },
+    { minute_label: "68'", sort_key: 69.365, kind: 'sub', side: 'home', player: 'Mikel Oyarzabal', detail: 'for Álvaro Morata' },
+    { minute_label: "70'", sort_key: 71.935, kind: 'sub', side: 'away', player: 'Cole Palmer', detail: 'for Kobbie Mainoo' },
+    { minute_label: "73'", sort_key: 74.189, kind: 'goal', side: 'away', player: 'Cole Palmer', detail: null },
+  ],
+  has_incidents: true,
+  delayed: false,
+  stale: false,
+  fetched_at: '2026-11-15T22:21:09.894394Z',
+  statsbomb_match_id: 3943043,
+}
+
+const bundesliga = (match_id: string, home: string, away: string): LiveMatch => ({
+  provider: 'openligadb',
+  match_id,
+  competition: '1. Fußball-Bundesliga 2026/2027',
+  kickoff_utc: '2026-11-21T14:30:00Z',
+  status: 'SCHEDULED',
+  minute_label: null,
+  home: { name: home, short_name: null, score: null },
+  away: { name: away, short_name: null, score: null },
+  shootout: null,
+  incidents: [],
+  has_incidents: true,
+  delayed: false,
+  stale: false,
+  fetched_at: '2026-11-15T22:17:02.439650Z',
+  statsbomb_match_id: null,
+})
+
+/** Fixtures as `/api/live/matches` served them on 15 Nov 2026: the replay above and three of OpenLigaDB's for 21 Nov. */
+export const LIVE_FIXTURES: LiveMatch[] = [
+  LIVE_FINAL,
+  bundesliga('83241', '1. FC Union Berlin', 'RB Leipzig'),
+  bundesliga('83238', 'Bayer 04 Leverkusen', 'SC Paderborn 07'),
+  bundesliga('83242', 'Borussia Mönchengladbach', 'Borussia Dortmund'),
+]
+
+/** `/api/live/providers` with no keys set (three of the five). */
+export const LIVE_PROVIDERS: ProviderInfo[] = [
+  { name: 'replay', label: 'Replay', enabled: true, needs_key: false, capabilities: ['fixtures', 'incidents', 'lineups', 'live_scores', 'positional'], delayed: false, state: 'live', budget: null, note: 'Plays an ingested match as if it were live. No network, no key.' },
+  { name: 'openligadb', label: 'OpenLigaDB', enabled: true, needs_key: false, capabilities: ['fixtures', 'incidents', 'live_scores'], delayed: false, state: 'live', budget: { used: 7, limit: 20, window: 'minute' }, note: 'German leagues and cup. Entered by volunteers, so updates can lag.' },
+  { name: 'football_data', label: 'football-data.org', enabled: false, needs_key: true, capabilities: ['fixtures', 'live_scores'], delayed: true, state: 'key_needed', budget: { used: 0, limit: 8, window: 'minute' }, note: 'Set FOOTBALL_DATA_TOKEN to add the major leagues (free key).' },
+]
+
+/** England's halftime insight in the final: the first half against their six earlier first halves. */
+export const ENGLAND_INSIGHT: InsightResponse = {
+  available: true,
+  reason: null,
+  insights: [
+    { metric_key: 'pass_share', label: 'Pass share', unit: '%', decimals: 1, now: 31.3025, usual: 60.839, direction: 'down', score: -2.9625, clause: 'They are seeing less of the ball than normal.', text: 'Pass share is 31.3% in this half against a usual 60.8%. They are seeing less of the ball than normal.' },
+    { metric_key: 'pressures_p90', label: 'Pressures', unit: 'per 90', decimals: 0, now: 162.61, usual: 101.8887, direction: 'up', score: 2.9247, clause: 'They are applying more pressure than normal.', text: 'Pressures per 90 are 163 in this half against a usual 102. They are applying more pressure than normal.' },
+    { metric_key: 'entries_left_pct', label: 'Final-third entries left', unit: '%', decimals: 0, now: 20.0, usual: 39.8773, direction: 'down', score: -2.5969, clause: 'They are attacking down their left less than normal.', text: 'The share of final-third entries down the left is 20% in this half against a usual 40%. They are attacking down their left less than normal.' },
+  ],
+}
+
+/** What the insight endpoint says for a team's second match of a tournament. */
+export const INSIGHT_TOO_EARLY: InsightResponse = { available: true, insights: [], reason: 'Not enough earlier matches to compare.' }

@@ -57,9 +57,14 @@ web-test:
 # App routes render real data, so the API must answer first: without it every page would show its
 # error state and pass trivially. WEB can point at another dev server (make design-check WEB=...).
 WEB ?= http://localhost:5173
-DESIGN_ROUTES := kit c/55/282 c/55/282/team/772 c/55/282/team/772/chances match/3943043
+DESIGN_ROUTES := kit c/55/282 c/55/282/team/772 c/55/282/team/772/chances match/3943043 live
+# The live match view needs a replay session. It is started at the 119th minute at 120x, so it is
+# at full time within a second: the page then shows every panel (timeline, xG, shot maps,
+# halftime insight) and nothing on it moves. The pulsing dot itself is checked on the kit.
+REPLAY_BODY := {"match_id": 3943043, "speed": 120, "start_minute": 119}
 
 design-check:
 	curl -fsS http://127.0.0.1:8000/api/health > /dev/null || (echo "The API is not running: start it with make api" && exit 1)
 	npx -y impeccable detect frontend/src/
 	for route in $(DESIGN_ROUTES); do npx -y impeccable detect $(WEB)/$$route || exit $$?; done
+	sid=$$(curl -fsS -X POST -H 'Content-Type: application/json' -d '$(REPLAY_BODY)' http://127.0.0.1:8000/api/live/replay | sed 's/.*"session_id":"\([0-9a-f]*\)".*/\1/') && sleep 2 && npx -y impeccable detect $(WEB)/live/replay/$$sid

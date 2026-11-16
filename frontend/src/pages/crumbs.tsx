@@ -1,4 +1,5 @@
 import type { Params } from 'react-router'
+import { useLiveMatch } from '../api/live'
 import { useCompetitions, useCompetitionTable, useMatch } from '../api/queries'
 import { competitionTitle } from '../lib/competition'
 
@@ -16,5 +17,10 @@ export function TeamCrumb({ params }: { params: Params }) {
 
 export function MatchCrumb({ params }: { params: Params }) {
   const { data } = useMatch(Number(params.matchId))
+  return <>{data ? `${data.home.name} v ${data.away.name}` : 'Match'}</>
+}
+
+export function LiveMatchCrumb({ params }: { params: Params }) {
+  const { data } = useLiveMatch(params.provider ?? '', params.matchId ?? '')
   return <>{data ? `${data.home.name} v ${data.away.name}` : 'Match'}</>
 }

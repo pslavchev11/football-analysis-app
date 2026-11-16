@@ -96,6 +96,14 @@ export const useTeamMatches = (teamId: number, cid: number, sid: number) =>
     queryFn: () => apiGet<MatchRow[]>(`/competitions/${cid}/${sid}/matches`, { team_id: teamId }),
   })
 
+/** Every match of a competition-season (the replay launcher's list). */
+export const useCompetitionMatches = (cid: number | undefined, sid: number | undefined) =>
+  useQuery({
+    queryKey: ['competition-matches', cid, sid],
+    queryFn: () => apiGet<MatchRow[]>(`/competitions/${cid}/${sid}/matches`),
+    enabled: cid != null && sid != null,
+  })
+
 export const useMatch = (matchId: number) =>
   useQuery({ queryKey: ['match', matchId], queryFn: () => apiGet<MatchDetail>(`/matches/${matchId}`) })
 
