@@ -175,12 +175,12 @@ def test_an_edited_note_triggers_a_reindex(own_playbook, monkeypatch):
 
 
 def test_without_extension_loading_vectors_are_ranked_in_python(monkeypatch):
-    monkeypatch.setattr(db, "has_vec", lambda: False)
-    assert playbook.index()["backend"] == "python"
-    query = HashEmbedder().embed_query(playbook._passage(playbook.get("P07")))
-    nearest = playbook._nearest(query, 3)
-    assert nearest[0][0] == 7 and nearest[0][1] == pytest.approx(0.0, abs=1e-6) and len(nearest) == 3
-    monkeypatch.undo()
+    with monkeypatch.context() as patched:
+        patched.setattr(db, "has_vec", lambda: False)
+        assert playbook.index()["backend"] == "python"
+        query = HashEmbedder().embed_query(playbook._passage(playbook.get("P07")))
+        nearest = playbook._nearest(query, 3)
+        assert nearest[0][0] == 7 and nearest[0][1] == pytest.approx(0.0, abs=1e-6) and len(nearest) == 3
     # back on a Python that can load the extension, the plain table is replaced
     assert playbook.index_is_current(HashEmbedder(), playbook.load()) is False
     assert playbook.index()["backend"] == "sqlite-vec"
