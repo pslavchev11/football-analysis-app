@@ -158,6 +158,15 @@ Match centre (`frontend/src/components/live`):
 - `HalftimeInsight`: up to three statements for one team, each with this half's number and the usual one; says so when there are too few earlier matches.
 - `ReplayLauncher`: competition, match, speed, start minute and the screen's one primary button.
 
+Model wording (`frontend/src/components/llm`), all optional and all quiet: the model's text is set
+exactly like the rest of the report, with no cursor, glow, gradient or sparkle to mark it.
+
+- `ModelStatus`: whether the language model can be used, as a tag and one sentence: "Model ready" with the file name, "Model loading", or "Model off" with how to start it. A hosted model wears a `warn` "Not local" tag.
+- `CitationChips`: what a report line rests on. A finding ID is a small bordered button that opens the evidence, as the rail does; a playbook ID carries a book icon and opens the note. The two never look the same, because one is data and the other is advice.
+- `PlaybookNote`: a note opened under the line that cites it, on `panel` with no border: a "Playbook" tag, the title, the advice at a readable measure, and its "general coaching guidance" sentence set apart in `ink-3`.
+- `LineFeedback`: two 24px icon buttons per model-written line with `aria-pressed`; a thumbs-down opens one optional field for what was wrong. Hidden in print.
+- `Segmented` options can be disabled; the reason is always written beside the control.
+
 ## 6. The Pitch
 
 `Pitch` and its layers (`frontend/src/components/pitch`) draw in StatsBomb units: x 0 to 120 along
