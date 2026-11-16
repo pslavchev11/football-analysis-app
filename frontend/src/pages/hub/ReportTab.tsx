@@ -128,7 +128,7 @@ export default function ReportTab() {
                 ))}
               </ul>
             ) : stream === null || stream.phase === 'streaming' ? (
-              <SectionPending since={section.key === writing ? (stream?.waitingSince ?? null) : null} />
+              <SectionPending writing={section.key === writing} since={stream?.waitingSince ?? null} />
             ) : null}
           </section>
         )
@@ -142,12 +142,14 @@ export default function ReportTab() {
 }
 
 /** A section the model has not delivered yet. Only the one being written counts the seconds. */
-function SectionPending({ since }: { since: number | null }) {
+function SectionPending({ writing, since }: { writing: boolean; since: number | null }) {
   return (
-    <div role="status" aria-label={since === null ? 'Waiting' : 'Writing this section'}>
+    <div role="status" aria-label={writing ? 'Writing this section' : 'Waiting'}>
       <Skeleton className="h-4 w-4/5" />
       <Skeleton className="mt-2 h-4 w-3/5" />
-      <p className="mt-2 text-sm text-ink-3">{since === null ? 'Waiting for the section above.' : <Elapsed since={since} />}</p>
+      <p className="mt-2 text-sm text-ink-3">
+        {!writing ? 'Waiting for the section above.' : since === null ? 'Starting.' : <Elapsed since={since} />}
+      </p>
     </div>
   )
 }
