@@ -13,3 +13,5 @@ PARQUET_DIR = DATA_DIR / "parquet"
 APP_DB = DATA_DIR / "app.db"
 # Provider keys may live here instead of the process environment. Never committed.
 ENV_FILE = REPO_ROOT / ".env"
+# Coaching notes the model may cite next to the findings. Checked in; coaches add their own here.
+PLAYBOOK_DIR = REPO_ROOT / "backend" / "playbook"
