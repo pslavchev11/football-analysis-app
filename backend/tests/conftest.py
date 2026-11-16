@@ -45,10 +45,22 @@ def _isolated_app_state(tmp_path_factory, monkeypatch):
     state = tmp_path_factory.mktemp("app-state")
     monkeypatch.setattr(config, "APP_DB", state / "app.db")
     monkeypatch.setattr(config, "ENV_FILE", state / ".env")
-    for name in ("FOOTBALL_DATA_TOKEN", "API_FOOTBALL_KEY", "SCOUTIQ_ENABLE_ESPN"):
+    for name in ("FOOTBALL_DATA_TOKEN", "API_FOOTBALL_KEY", "SCOUTIQ_ENABLE_ESPN", "SCOUTIQ_LLM_URL",
+                 "SCOUTIQ_LLM_MODEL", "SCOUTIQ_LLM_API_KEY", "SCOUTIQ_LLM_TIMEOUT"):
         monkeypatch.delenv(name, raising=False)
     yield
     db.close()
+
+
+@pytest.fixture(autouse=True)
+def _no_real_model():
+    """No test reaches a model server by accident: the default client is a fake that is down.
+    A test that wants answers installs its own ``FakeClient`` with ``llm_client.use``."""
+    from scoutiq.llm import client as llm_client
+
+    llm_client.use(llm_client.FakeClient(state="down"))
+    yield
+    llm_client.use(None)
 
 
 @pytest.fixture
