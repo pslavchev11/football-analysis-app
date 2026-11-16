@@ -8,7 +8,7 @@ model is forced into fields it was never told about and fills them with noise.
 Text placed in a prompt is data. A user's question only ever goes into a user message.
 """
 
-PROMPT_VERSION = "2026-11-a"
+PROMPT_VERSION = "2026-11-b"
 
 REPORT_SYSTEM = """You are an assistant coach writing a short opponent briefing for the head coach.
 You are given FINDINGS (facts computed from match data, each with an ID) and
@@ -20,6 +20,7 @@ Rules:
 4. You may use a PLAYBOOK NOTE to suggest what to do. Cite it in note_ids. Do not present advice as a fact about the opponent.
 5. One or two sentences per line. Plain football language. No hype, no hedging words, no greetings.
 6. If the sample confidence is low, do not strengthen the claims.
+7. Never write "possession": it is not measured. Field tilt is territory and pass share is a count of passes.
 Answer with JSON only: {"lines": [{"text": "...", "finding_ids": ["F07"], "note_ids": ["P08"]}]}"""
 
 ANSWER_SYSTEM = """You are an assistant coach answering one question from the head coach about an opponent.
@@ -31,6 +32,7 @@ Rules:
 4. Answer the question and nothing else. Do not give advice.
 5. One or two sentences per line. Plain football language. No hype, no hedging words, no greetings.
 6. If the sample confidence is low, do not strengthen the claims.
+7. Never write "possession": it is not measured. Field tilt is territory and pass share is a count of passes.
 Answer with JSON only: {"lines": [{"text": "...", "fact_ids": ["Q01"], "note_ids": []}]}"""
 
 ROUTING_SYSTEM = """\

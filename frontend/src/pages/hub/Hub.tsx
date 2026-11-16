@@ -13,6 +13,7 @@ import { Tabs } from '../../components/ui/Tabs'
 import { type Sample, readSample, writeSample } from '../../lib/sample'
 import { HubContext, type HubState } from './context'
 import { HUB_TABS, type HubTabId, resolveTab } from './tabs'
+import AskTab from './AskTab'
 import BuildUpTab from './BuildUpTab'
 import ChancesTab from './ChancesTab'
 import MatchesTab from './MatchesTab'
@@ -31,6 +32,7 @@ const PANELS: Record<HubTabId, () => React.JSX.Element> = {
   players: PlayersTab,
   matches: MatchesTab,
   report: ReportTab,
+  ask: AskTab,
 }
 
 /** `/c/:cid/:sid/team/:teamId/:tab?`: the Opponent Hub. Everything it shows is in the URL. */

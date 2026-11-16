@@ -4,6 +4,7 @@
  * Do not add invented values; re-read them from the API if the analytics change.
  */
 import type { InsightResponse, LiveMatch, ProviderInfo } from '../api/live'
+import type { LlmStatus, PlaybookNote } from '../lib/llm'
 import type { EntryZones, Finding, HeatGrid, Metric, PassNetwork, Player, Shot } from '../lib/types'
 
 export const SPAIN = { id: 772, name: 'Spain' } as const
@@ -337,3 +338,22 @@ export const ENGLAND_INSIGHT: InsightResponse = {
 
 /** What the insight endpoint says for a team's second match of a tournament. */
 export const INSIGHT_TOO_EARLY: InsightResponse = { available: true, insights: [], reason: 'Not enough earlier matches to compare.' }
+
+/** The playbook note tagged to F07, as `/api/playbook/P08` serves it. Advice, not data. */
+export const PLAYBOOK_P08: PlaybookNote = {
+  id: 'P08',
+  title: 'Protecting the flank they overload',
+  applies_to: ['F07'],
+  body: "When an opponent sends most of its attacks down one side, protect that flank with numbers before the ball arrives there. The winger tracks the overlapping full-back all the way, and the nearest central midfielder shifts across so your full-back is never left alone against two. Decide as a team which way to show the ball carrier, inside toward the cover or outside toward the touchline, and hold to it, because a full-back showing one way while the midfielder expects the other is how the overload works. The far-side winger tucks in to keep the middle closed. General coaching guidance, not derived from this opponent's data.",
+}
+
+/** `/api/llm/status` in its three states; the model name is the file llama-server loaded. */
+export const LLM_READY: LlmStatus = {
+  state: 'ready',
+  model: 'mistralai_Ministral-3-8B-Instruct-2512-Q4_K_M',
+  local: true,
+  playbook_notes: 18,
+  embedder: 'BAAI/bge-small-en-v1.5',
+}
+export const LLM_LOADING: LlmStatus = { ...LLM_READY, state: 'loading', model: null }
+export const LLM_DOWN: LlmStatus = { ...LLM_READY, state: 'down', model: null }

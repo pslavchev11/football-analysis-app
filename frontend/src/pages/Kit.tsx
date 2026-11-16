@@ -1,5 +1,9 @@
 import { ArrowsClockwise, Export } from '@phosphor-icons/react'
 import { type ReactNode, useState } from 'react'
+import { CitationChips } from '../components/llm/CitationChips'
+import { LineFeedback } from '../components/llm/LineFeedback'
+import { ModelStatus } from '../components/llm/ModelStatus'
+import { PlaybookNote } from '../components/llm/PlaybookNote'
 import { FixtureList } from '../components/live/FixtureList'
 import { HalftimeInsight } from '../components/live/HalftimeInsight'
 import { IncidentTimeline } from '../components/live/IncidentTimeline'
@@ -37,6 +41,10 @@ import {
   GEORGIA_METRICS,
   INSIGHT_TOO_EARLY,
   LIVE_FINAL,
+  LLM_DOWN,
+  LLM_LOADING,
+  LLM_READY,
+  PLAYBOOK_P08,
   LIVE_FIXTURES,
   LIVE_PROVIDERS,
   NETWORK,
@@ -131,6 +139,8 @@ export default function Kit() {
   const [selected, setSelected] = useState<Finding | null>(null)
   const [openedTeam, setOpenedTeam] = useState<string | null>(null)
   const [retries, setRetries] = useState(0)
+  const [noteOpen, setNoteOpen] = useState(true)
+  const [rating, setRating] = useState<1 | -1 | null>(null)
   const [stage, setStage] = useState('final')
   const [minute, setMinute] = useState('60')
 
@@ -344,6 +354,36 @@ export default function Kit() {
             ? `${selected.id} is proved by the ${selected.evidence.chart.replace('_', ' ')} chart.`
             : `Rows are Spain's, except F04 (${ENGLAND.name}) and F11 (${GEORGIA.name}, last two matches only). Select one to see where its evidence lives.`}
         </p>
+      </Section>
+
+      <Section
+        title="Model wording"
+        note="Optional: a local language model rephrases the report. Finding chips are data and lead to the evidence; a playbook chip is general advice and opens the note. Nothing here glows or types itself out."
+      >
+        <div className="grid gap-x-8 gap-y-6 desk:grid-cols-2">
+          <Example title="A report line." note="Spain's F07 as the report words it, with its finding and the playbook note tagged to it. The thumbs record whether the line is right.">
+            <p className="text-base">
+              {FINDINGS[1].implication}
+              <CitationChips
+                findingIds={[FINDINGS[1].id]}
+                noteIds={[PLAYBOOK_P08.id]}
+                titles={{ [FINDINGS[1].id]: FINDINGS[1].title }}
+                onFinding={() => setSelected(FINDINGS[1])}
+                openNote={noteOpen ? PLAYBOOK_P08.id : null}
+                onNote={() => setNoteOpen((open) => !open)}
+              />
+              <LineFeedback rating={rating} onRate={setRating} onComment={() => {}} />
+            </p>
+            {noteOpen && <PlaybookNote note={PLAYBOOK_P08} />}
+          </Example>
+          <Example title="Model status." note="Loading is not off: the file is still being read and the model is about to be ready.">
+            <div className="flex flex-col items-start gap-2">
+              <ModelStatus status={LLM_READY} />
+              <ModelStatus status={LLM_LOADING} />
+              <ModelStatus status={LLM_DOWN} />
+            </div>
+          </Example>
+        </div>
       </Section>
 
       <Section title="The pitch" note="One orientation rule everywhere: the team attacks toward the arrow, its left wing at the top (or on the left when upright).">

@@ -8,6 +8,7 @@ export const HUB_TABS = [
   { id: 'players', label: 'Players', categories: ['players'] },
   { id: 'matches', label: 'Matches', categories: [] },
   { id: 'report', label: 'Report', categories: [] },
+  { id: 'ask', label: 'Ask', categories: [] },
 ] as const satisfies readonly { id: string; label: string; categories: readonly string[] | null }[]
 
 export type HubTabId = (typeof HUB_TABS)[number]['id']
