@@ -25,7 +25,9 @@ log = logging.getLogger(__name__)
 DISCLAIMER = "General coaching guidance, not derived from this opponent's data."
 FINDING_IDS = frozenset(r.id for r in Z_RULES) | frozenset(ABSOLUTE_RULES)
 MIN_WORDS, MAX_WORDS = 60, 160
-MAX_DISTANCE = 0.6  # cosine distance above which a note is not close enough to offer
+# Cosine distance above which a note is not close enough to offer. Measured with bge-small on the
+# shipped notes: the notes that answer a finding sit at 0.33 to 0.38, unrelated ones from 0.42 up.
+MAX_DISTANCE = 0.4
 QUERY_FINDINGS = 6
 
 _NOTE_ID = re.compile(r"P\d{2}")
