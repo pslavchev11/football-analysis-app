@@ -233,3 +233,12 @@ def _vector_fill(findings: list, notes: list[Note], chosen: list[Note], room: in
         if len(fill) == room:
             break
     return fill
+
+
+if __name__ == "__main__":  # make playbook-index
+    try:
+        _result = index()
+    except PlaybookError as exc:
+        raise SystemExit(f"The playbook has problems: {exc}") from None
+    print(f"Indexed {_result['notes']} notes with {_result['embedder']} "
+          f"(dimension {_result['dim']}, {_result['backend']}).")
