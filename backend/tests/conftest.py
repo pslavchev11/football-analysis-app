@@ -57,10 +57,13 @@ def _no_real_model():
     """No test reaches a model server by accident: the default client is a fake that is down.
     A test that wants answers installs its own ``FakeClient`` with ``llm_client.use``."""
     from scoutiq.llm import client as llm_client
+    from scoutiq.llm import embedder
 
     llm_client.use(llm_client.FakeClient(state="down"))
+    embedder.use(embedder.HashEmbedder())  # the real one downloads a model on first use
     yield
     llm_client.use(None)
+    embedder.use(None)
 
 
 @pytest.fixture

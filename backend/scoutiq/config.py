@@ -15,3 +15,5 @@ APP_DB = DATA_DIR / "app.db"
 ENV_FILE = REPO_ROOT / ".env"
 # Coaching notes the model may cite next to the findings. Checked in; coaches add their own here.
 PLAYBOOK_DIR = REPO_ROOT / "backend" / "playbook"
+# Downloaded model files (the embedder; llama-server's cache when LLAMA_CACHE points here). Gitignored.
+MODELS_DIR = Path(os.environ.get("SCOUTIQ_MODELS_DIR") or REPO_ROOT / "models").resolve()
