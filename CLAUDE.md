@@ -168,3 +168,18 @@ detector cannot scan a page with an open event stream (it waits for the network 
 - Tests that need real data carry `@pytest.mark.data` and are skipped when Euro 2024 is not ingested.
   Anything that can be tested on the synthetic fixtures should be.
 - **Run `make test` before finishing**, and `make lint`.
+
+## Reverse engineering with REA
+
+- REA (`mcp__rea__*`) is for questions about **shipped artifacts** (binaries, Electron/JS
+  bundles, .NET, APKs, web bundles, HAR captures). For our own source, use normal tools.
+- Delegate REA work to the `rea-analyst` subagent; never pull complete Evidence into the
+  main context. Summary first (`"detail": "summary"`), then `inspect_analysis_view` pages.
+- Analyze only targets we own or are authorized to examine. Ask for the exact path if unclear.
+- Findings live in `docs/re/<slug>/findings.md`; specs in `docs/re/<slug>/spec.md`.
+  Raw Evidence goes in `.rea/` (git-ignored) — never commit third-party binaries or Evidence.
+- Implementation works from `spec.md` only. Never paste decompiled or third-party
+  code into our codebase; rebuild behavior in our own design.
+- Every finding is labeled observed / inferred / unknown with an Evidence ID.
+- Workflow: `/rea-investigate` → `/rea-spec` → `/rea-build`; `/rea-compare` for version
+  diffs; `/rea-audit` before releasing desktop/web builds.
