@@ -1,15 +1,16 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
-import type { Finding } from '../../api/types'
 import { QueryError } from '../../components/hub/QueryError'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { FindingRow } from '../../components/ui/FindingRow'
+import { NO_FINDINGS } from '../../components/hub/FindingsRail'
 import { useHub } from './context'
+import { groupBySection, type HubTabId, tabFindings } from './tabs'
 
-/** Findings of the given categories (all of them when `categories` is null), at the top of a tab. */
-export function TabFindings({ categories, limit }: { categories: readonly string[] | null; limit?: number }) {
+/** The findings of a tab's own categories, full width at its top. The rail holds the rest. */
+export function TabFindings({ tab }: { tab: Exclude<HubTabId, 'overview' | 'report' | 'matches'> }) {
   const { findings, profile, selected, selectFinding } = useHub()
-  const shown: Finding[] = (categories ? findings.filter((f) => categories.includes(f.category)) : findings).slice(0, limit)
+  const shown = tabFindings(tab, findings)
   if (shown.length === 0) return null
   return (
     <section aria-label="Findings for this section" className="border-b border-line">
@@ -20,10 +21,48 @@ export function TabFindings({ categories, limit }: { categories: readonly string
           matches={profile.sample.matches}
           onSelect={selectFinding}
           selected={finding.id === selected?.id}
-          compact
         />
       ))}
     </section>
+  )
+}
+
+/**
+ * Overview's scouting summary: every finding once, grouped the way the report is, so a coach can
+ * brief from it. A section with nothing in it says so rather than disappearing.
+ */
+export function ScoutingSummary() {
+  const { findings, profile, selected, selectFinding } = useHub()
+  if (findings.length === 0) {
+    return <p className="border-b border-line px-4 py-4 text-ink-2">{NO_FINDINGS}</p>
+  }
+  return (
+    <div className="border-b border-line">
+      {groupBySection(findings).map((group) => (
+        <section key={group.section} aria-labelledby={`summary-${group.section}`}>
+          <h2
+            id={`summary-${group.section}`}
+            className="flex items-baseline gap-2 border-b border-line bg-panel px-3 py-1.5 text-xs font-semibold tracking-[0.04em] text-ink-2 uppercase"
+          >
+            {group.title}
+            <span className="num font-normal text-ink-3">{group.findings.length}</span>
+          </h2>
+          {group.findings.length === 0 ? (
+            <p className="border-b border-line px-3 py-2.5 text-sm text-ink-3">{group.empty}</p>
+          ) : (
+            group.findings.map((finding) => (
+              <FindingRow
+                key={finding.id}
+                finding={finding}
+                matches={profile.sample.matches}
+                onSelect={selectFinding}
+                selected={finding.id === selected?.id}
+              />
+            ))
+          )}
+        </section>
+      ))}
+    </div>
   )
 }
 
@@ -48,14 +87,4 @@ export function ChartSlot<T>({
     )
   }
   return <>{children(query.data)}</>
-}
-
-/** A titled block of a tab. */
-export function TabSection({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section aria-label={title} className="border-b border-line">
-      <h2 className="px-3 pt-3 text-xs font-semibold tracking-[0.04em] text-ink-2 uppercase">{title}</h2>
-      {children}
-    </section>
-  )
 }

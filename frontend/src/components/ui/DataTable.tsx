@@ -32,6 +32,8 @@ type DataTableProps<T> = {
   stickyHeader?: boolean
   /** Keeps the first column in view while the rest scroll sideways. For tables wider than the window. */
   stickyFirstColumn?: boolean
+  /** Spells out every abbreviated header in a line under the table, so nobody has to hover. */
+  showKey?: boolean
 }
 
 /** A dense, client-sorted table. Nulls sort last in both directions (see lib/sort). */
@@ -44,6 +46,7 @@ export function DataTable<T>({
   onRowClick,
   stickyHeader,
   stickyFirstColumn,
+  showKey,
 }: DataTableProps<T>) {
   const [sort, setSort] = useState<SortState | null>(initialSort ?? null)
 
@@ -179,11 +182,28 @@ export function DataTable<T>({
       </table>
       </div>
       {overflow.more && (
-        <p className="mt-1 flex items-center justify-end gap-1 text-xs text-ink-2">
+        <p className="mt-1 flex items-center justify-end gap-1 px-3 text-xs text-ink-2">
           More columns to the right
           <ArrowRight size={12} weight="bold" aria-hidden />
         </p>
       )}
+      {showKey && <TableKey columns={columns} />}
     </div>
+  )
+}
+
+/** "MP Matches played · GF Goals for": each abbreviated header with its full name. */
+function TableKey<T>({ columns }: { columns: Column<T>[] }) {
+  const abbreviated = columns.filter((c) => c.headerTitle && c.headerTitle !== c.header)
+  if (abbreviated.length === 0) return null
+  return (
+    <dl aria-label="Column key" className="flex flex-wrap gap-x-4 gap-y-1 px-3 py-2 text-xs text-ink-3">
+      {abbreviated.map((column) => (
+        <div key={column.id} className="flex gap-1.5">
+          <dt className="font-semibold text-ink-2">{column.header}</dt>
+          <dd>{column.headerTitle}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }

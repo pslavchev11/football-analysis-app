@@ -11,14 +11,17 @@ import { TeamBadge } from '../components/ui/TeamBadge'
 import { formatMetric } from '../lib/format'
 import { competitionTitle } from '../lib/competition'
 
-/** The metric columns, in order; labels and decimals come from the catalogue in the response. */
-const METRIC_COLUMNS: { key: string; header: string }[] = [
-  { key: 'npxg_p90', header: 'npxG/90' },
-  { key: 'npxga_p90', header: 'npxGA/90' },
-  { key: 'ppda', header: 'PPDA' },
-  { key: 'field_tilt', header: 'Tilt %' },
-  { key: 'goal_kick_long_pct', header: 'Long GK %' },
-  { key: 'sp_xg_p90', header: 'SP xG/90' },
+/**
+ * The metric columns, in order; decimals come from the catalogue in the response. `title` says what
+ * the abbreviation measures, in the words the column key under the table shows.
+ */
+const METRIC_COLUMNS: { key: string; header: string; title: string }[] = [
+  { key: 'npxg_p90', header: 'npxG/90', title: 'Non-penalty xG per 90' },
+  { key: 'npxga_p90', header: 'npxGA/90', title: 'Non-penalty xG conceded per 90' },
+  { key: 'ppda', header: 'PPDA', title: 'Opponent passes per defensive action; lower means a harder press' },
+  { key: 'field_tilt', header: 'Tilt %', title: 'Field tilt: share of the final-third passes in its matches' },
+  { key: 'goal_kick_long_pct', header: 'Long GK %', title: 'Goal kicks played long' },
+  { key: 'sp_xg_p90', header: 'SP xG/90', title: 'Set-piece xG per 90' },
 ]
 
 function columnsFor(metrics: CatalogueMetric[]): Column<TableTeam>[] {
@@ -42,14 +45,14 @@ function columnsFor(metrics: CatalogueMetric[]): Column<TableTeam>[] {
     { id: 'mp', header: 'MP', headerTitle: 'Matches played', accessor: (t) => t.matches, numeric: true, sortable: true, width: '4rem' },
     { id: 'gf', header: 'GF', headerTitle: 'Goals for', accessor: (t) => t.goals, numeric: true, sortable: true, width: '4rem' },
     { id: 'ga', header: 'GA', headerTitle: 'Goals against', accessor: (t) => t.goals_against, numeric: true, sortable: true, width: '4rem' },
-    ...METRIC_COLUMNS.flatMap(({ key, header }): Column<TableTeam>[] => {
+    ...METRIC_COLUMNS.flatMap(({ key, header, title }): Column<TableTeam>[] => {
       const metric = byKey.get(key)
       if (!metric) return []
       return [
         {
           id: key,
           header,
-          headerTitle: `${metric.label} (${metric.unit})`,
+          headerTitle: title,
           accessor: (t) => t.values[key] ?? null,
           cell: (t) => formatMetric(t.values[key], metric.decimals),
           numeric: true,
@@ -129,6 +132,7 @@ export default function CompetitionTable() {
           }}
           stickyHeader
           stickyFirstColumn
+          showKey
         />
       </>
     )
