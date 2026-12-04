@@ -16,7 +16,7 @@ export default function BuildUpTab() {
   const name = profile.team.name ?? 'The team'
   return (
     <>
-      <TabFindings categories={['build_up', 'territory']} />
+      <TabFindings tab="build-up" />
       <div className="grid border-b border-line desk:grid-cols-2">
         <ChartSlot query={network} aspect="aspect-[84/124]">
           {(data) => (

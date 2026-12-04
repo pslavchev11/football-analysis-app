@@ -12,7 +12,7 @@ import { Skeleton, SkeletonRows } from '../../components/ui/Skeleton'
 import { Tabs } from '../../components/ui/Tabs'
 import { type Sample, readSample, writeSample } from '../../lib/sample'
 import { HubContext, type HubState } from './context'
-import { HUB_TABS, type HubTabId, resolveTab } from './tabs'
+import { HUB_TABS, type HubTabId, railFindings, resolveTab, tabFindings } from './tabs'
 import AskTab from './AskTab'
 import BuildUpTab from './BuildUpTab'
 import ChancesTab from './ChancesTab'
@@ -144,7 +144,10 @@ export default function Hub() {
     selectFinding,
   }
   const Panel = PANELS[tab]
-  const showRail = tab !== 'report'
+  // Overview lists every finding itself and Report is a page to print: neither needs the rail.
+  const showRail = tab !== 'overview' && tab !== 'report'
+  const rail = railFindings(tab, list)
+  const ownCount = tabFindings(tab, list).length
 
   return (
     <HubContext.Provider value={state}>
@@ -160,7 +163,13 @@ export default function Hub() {
         </div>
         {showRail && (
           <aside className="border-t border-line desk:sticky desk:top-0 desk:max-h-[calc(100dvh-3rem)] desk:self-start desk:overflow-y-auto desk:border-t-0 desk:border-l print:hidden">
-            <FindingsRail findings={list} matches={profile.data.sample.matches} selectedId={selected?.id ?? null} onSelect={selectFinding} />
+            <FindingsRail
+              findings={rail}
+              others={ownCount > 0}
+              matches={profile.data.sample.matches}
+              selectedId={selected?.id ?? null}
+              onSelect={selectFinding}
+            />
           </aside>
         )}
       </div>

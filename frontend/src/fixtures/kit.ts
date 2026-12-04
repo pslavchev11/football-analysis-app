@@ -23,6 +23,14 @@ export const FINAL = {
   away: { id: 768, name: 'England', score: 1 },
 } as const
 
+/** Four rows of the final's team comparison (`/api/matches/3943043/summary`): Spain, then England. */
+export const FINAL_COMPARISON = [
+  { key: 'npxg_p90', label: 'Non-penalty xG', unit: 'per 90', decimals: 2, home: 1.678450943507842, away: 0.6804601219590684 },
+  { key: 'shots_p90', label: 'Shots', unit: 'per 90', decimals: 1, home: 14.988568614249584, away: 8.43106984551539 },
+  { key: 'field_tilt', label: 'Field tilt', unit: '%', decimals: 1, home: 68.44444444444444, away: 31.555555555555557 },
+  { key: 'ppda', label: 'PPDA', unit: 'passes', decimals: 1, home: 8.608695652173912, away: 17.55 },
+] as const
+
 /** A selection of Spain's profile metrics, with the 24-team baseline. */
 export const SPAIN_METRICS: Metric[] = [
   { key: 'npxg_p90', label: 'Non-penalty xG', unit: 'per 90', higher_is: 'better', decimals: 2, value: 1.33, mean: 0.95, sd: 0.28, z: 1.35, rank: 3, of: 24 },

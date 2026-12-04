@@ -142,12 +142,18 @@ Primitives (`frontend/src/components/ui`):
 - `Stat` / `StatRow`: a big numeral with its label below, in rows split by vertical rules.
 - `MetricRow`: label, value, a 120px track (tick at the competition mean, marker at the value, a caret when the value is past the end), and the rank in words. From one standard deviation out the value is volt, `bad` or bold by direction. Without a baseline it shows the value alone.
 - `AttributeCell`: a derived 1 to 20 value in four bands (dim, grey, white, volt); an en dash under 180 minutes.
-- `DataTable`: a dense client-sorted table; sortable headers are buttons, clickable rows open on Enter, nulls sort last both ways. Abbreviated headers carry their full name; the first column can be pinned; columns out of view are announced under the table.
-- `FindingRow`: in briefing order: the kind as an icon and a word (Strength in volt, Weakness in `bad`, Tendency), the title, the implication, then the numbers; a "Clear" or "Notable" tag, confidence with the sample size (always shown, `warn` when low), stable ID; a button when it leads to evidence.
+- `DataTable`: a dense client-sorted table; sortable headers are buttons, clickable rows open on Enter, nulls sort last both ways. Abbreviated headers carry their full name, and with `showKey` a column key under the table spells every one out (the competition and players tables use it); the first column can be pinned; columns out of view are announced under the table.
+- `FindingRow`: in briefing order: the kind as an icon and a word (Strength in volt, Weakness in `bad`, Tendency), the title, the implication, then the numbers; a "Clear" or "Notable" tag, confidence with the sample size (always shown, `warn` when low), stable ID; a button when it leads to evidence. Full width in the main column (tags under the text), compact in the rail.
+- `ComparisonBar`: two sides of one metric as shares of a 4px track, the first side in volt from the left and the other in `series-2`; it says which number is larger, never which is better, so the numbers stay at both ends. Used in the match page's team comparison.
 - `EmptyState`, `ErrorState`, `Skeleton` / `SkeletonRows`: one line and one action; the message and Retry; placeholders at real row height, no spinners.
 - `LiveDot`: an 8px dot that pulses only while a match is live, always with a text label.
 - `Field`, `Select`, `TextInput`: a form control with its label always visible above it; 32px high,
   `raised` ground, `line-strong` border. Numbers and dates are set in the numeric face.
+
+Opponent hub (`frontend/src/components/hub`):
+
+- `SampleControl`: the top bar's two radio groups, each with its label visible ("Sample", "Venue").
+- `FindingsRail`: the findings the page does not already list, headed "Other findings" with a count, so no finding is on screen twice. Overview has no rail: it groups every finding under the report's three headings (How they play, Where they hurt you, Where to hurt them), each with a count, and an empty group says so.
 
 Match centre (`frontend/src/components/live`):
 

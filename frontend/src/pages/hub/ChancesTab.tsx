@@ -8,7 +8,7 @@ export default function ChancesTab() {
   const { profile } = useHub()
   return (
     <>
-      <TabFindings categories={['attack', 'defence']} />
+      <TabFindings tab="chances" />
       <ShotMaps />
       <MetricGroup title="Chances" metrics={profile.metrics} keys={METRIC_GROUPS.chances} />
     </>

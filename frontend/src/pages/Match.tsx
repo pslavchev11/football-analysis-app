@@ -3,6 +3,7 @@ import { type MatchShot, useMatch, useMatchShots, useMatchSummary } from '../api
 import type { LineupPlayer, MatchDetail, MatchSummary, Shot } from '../api/types'
 import { XgTimeline } from '../components/charts/XgTimeline'
 import { ChartFigure } from '../components/hub/ChartFigure'
+import { ComparisonBar } from '../components/ui/ComparisonBar'
 import { QueryError } from '../components/hub/QueryError'
 import { Pitch } from '../components/pitch/Pitch'
 import { ShotLayer } from '../components/pitch/ShotLayer'
@@ -66,9 +67,16 @@ function Header({ match }: { match: MatchDetail }) {
   )
 }
 
+/**
+ * In a two-team comparison an "against" metric is the other side's own number (Spain's npxG against
+ * is England's npxG), so those rows would only repeat the table mirrored.
+ */
+const MIRRORED = new Set(['npxga_p90', 'sp_xga_p90'])
+
 function Comparison({ summary }: { summary: MatchSummary }) {
   const [home, away] = summary.teams
   const awayByKey = new Map(away.metrics.map((m) => [m.key, m]))
+  const rows = home.metrics.filter((m) => !MIRRORED.has(m.key))
   return (
     <section aria-label="Team comparison" className="min-w-0">
       <h2 className="border-b border-line px-3 pt-3 pb-1.5 text-xs font-semibold tracking-[0.04em] text-ink-2 uppercase">Team comparison</h2>
@@ -81,13 +89,16 @@ function Comparison({ summary }: { summary: MatchSummary }) {
           {away.team.name}
         </span>
       </div>
-      {home.metrics.map((m) => {
+      {rows.map((m) => {
         const other = awayByKey.get(m.key)
         return (
-          <div key={m.key} className="grid min-h-9 grid-cols-[5rem_minmax(0,1fr)_5rem] items-center border-b border-line px-3 py-1">
+          <div key={m.key} className="grid min-h-9 grid-cols-[5rem_minmax(0,1fr)_5rem] items-center gap-x-3 border-b border-line px-3 py-1.5">
             <span className="num">{formatMetric(m.value, m.decimals)}</span>
-            <span className="text-center text-sm text-ink-2">
-              {m.label} <span className="text-xs text-ink-3">{m.unit}</span>
+            <span className="min-w-0">
+              <span className="block text-center text-sm text-ink-2">
+                {m.label} <span className="text-xs text-ink-3">{m.unit}</span>
+              </span>
+              <ComparisonBar left={m.value} right={other?.value} className="mt-1" />
             </span>
             <span className="num text-right">{formatMetric(other?.value, m.decimals)}</span>
           </div>

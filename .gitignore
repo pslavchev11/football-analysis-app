@@ -21,3 +21,6 @@ __pycache__/
 .impeccable/cache/
 .impeccable/hook/
 .impeccable/live/
+
+# REA evidence (reverse-engineering output) stays local
+.rea/

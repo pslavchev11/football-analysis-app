@@ -17,6 +17,7 @@ import { ZoneLayer } from '../components/pitch/ZoneLayer'
 import { PageHeader } from '../components/shell/PageHeader'
 import { AttributeCell } from '../components/ui/AttributeCell'
 import { Button } from '../components/ui/Button'
+import { ComparisonBar } from '../components/ui/ComparisonBar'
 import { type Column, DataTable } from '../components/ui/DataTable'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorState } from '../components/ui/ErrorState'
@@ -35,6 +36,7 @@ import {
   ENGLAND_INSIGHT,
   ENTRIES,
   FINAL,
+  FINAL_COMPARISON,
   FINDINGS,
   GEORGIA,
   GEORGIA_LAST_2_FINDING,
@@ -178,6 +180,23 @@ export default function Kit() {
         </StatRow>
       </Section>
 
+      <Section title="Comparison bar" note="Two sides of one metric as shares of a track: which number is larger, not which is better. Spain v England, the final.">
+        <div className="max-w-xl border-t border-line">
+          {FINAL_COMPARISON.map((m) => (
+            <div key={m.key} className="grid min-h-9 grid-cols-[5rem_minmax(0,1fr)_5rem] items-center gap-x-3 border-b border-line py-1.5">
+              <span className="num">{formatMetric(m.home, m.decimals)}</span>
+              <span className="min-w-0">
+                <span className="block text-center text-sm text-ink-2">
+                  {m.label} <span className="text-xs text-ink-3">{m.unit}</span>
+                </span>
+                <ComparisonBar left={m.home} right={m.away} className="mt-1" />
+              </span>
+              <span className="num text-right">{formatMetric(m.away, m.decimals)}</span>
+            </div>
+          ))}
+        </div>
+      </Section>
+
       <Section title="Controls" note="Tabs and the segmented control move with the arrow keys.">
         <div className="flex flex-col gap-5">
           <div>
@@ -301,7 +320,7 @@ export default function Kit() {
         </div>
       </Section>
 
-      <Section title="Data table" note="Click a header to sort. Rows open on click or Enter.">
+      <Section title="Data table" note="Click a header to sort. Rows open on click or Enter. With showKey, every abbreviated header is spelled out under the table.">
         <DataTable
           caption="Six Euro 2024 teams by pressing"
           columns={TEAM_COLUMNS}
@@ -309,6 +328,7 @@ export default function Kit() {
           getRowId={(r) => r.team_id}
           initialSort={{ id: 'ppda', direction: 'asc' }}
           onRowClick={(r) => setOpenedTeam(r.name)}
+          showKey
         />
         <p aria-live="polite" className="mt-2 text-sm text-ink-3">
           {openedTeam ? `Opened ${openedTeam}.` : 'No team opened yet.'}
