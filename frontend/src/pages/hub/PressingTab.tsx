@@ -14,7 +14,7 @@ export default function PressingTab() {
   const name = profile.team.name ?? 'The team'
   return (
     <>
-      <TabFindings categories={['pressing']} />
+      <TabFindings tab="pressing" />
       <div className="border-b border-line">
         <ChartSlot query={grid}>
           {(data) => (

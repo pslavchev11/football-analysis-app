@@ -6,7 +6,7 @@ import { ZoneLayer } from '../../components/pitch/ZoneLayer'
 import { entriesSummary, formationsSummary } from '../../lib/summaries'
 import { useHub } from './context'
 import { METRIC_GROUPS } from './metricGroups'
-import { ChartSlot, TabFindings } from './shared'
+import { ChartSlot, ScoutingSummary } from './shared'
 
 /** In-match shape changes listed by name; the rest are counted. */
 const SHIFTS_SHOWN = 4
@@ -19,7 +19,7 @@ export default function OverviewTab() {
 
   return (
     <>
-      <TabFindings categories={null} limit={5} />
+      <ScoutingSummary />
       <div className="grid border-b border-line desk:grid-cols-2">
         <ChartSlot query={formations} aspect="h-24">
           {(data) => (

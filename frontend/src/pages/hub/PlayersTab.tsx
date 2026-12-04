@@ -66,7 +66,7 @@ export default function PlayersTab() {
   const players = usePlayers(teamId, cid, sid, sample)
   return (
     <>
-      <TabFindings categories={['players']} />
+      <TabFindings tab="players" />
       {players.error ? (
         <QueryError error={players.error} onRetry={() => void players.refetch()} />
       ) : !players.data ? (
@@ -81,6 +81,7 @@ export default function PlayersTab() {
             initialSort={{ id: 'mins', direction: 'desc' }}
             stickyHeader
             stickyFirstColumn
+            showKey
           />
           <p className="px-3 py-2 text-xs text-ink-3">
             {players.data.attributes_available

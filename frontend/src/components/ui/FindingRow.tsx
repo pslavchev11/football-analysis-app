@@ -29,8 +29,8 @@ type FindingRowProps = {
 
 /**
  * One rule-based finding, in briefing order: what kind it is and the claim, what to do about it,
- * then the numbers behind it. How clear the signal is, how sure the sample makes it, and the
- * stable ID sit on the right.
+ * the numbers behind it, then how clear the signal is and how sure the sample makes it. The stable
+ * ID sits on the right.
  */
 export function FindingRow({ finding, matches, onSelect, compact, selected }: FindingRowProps) {
   const kind = KINDS[finding.section]
@@ -41,8 +41,20 @@ export function FindingRow({ finding, matches, onSelect, compact, selected }: Fi
     'w-full border-b border-line px-3 py-2.5 text-left',
     compact
       ? 'block'
-      : 'grid grid-cols-[1.25rem_minmax(0,11rem)_minmax(0,1fr)_auto_2.25rem] items-start gap-x-3',
+      : 'grid grid-cols-[1.25rem_minmax(0,11rem)_minmax(0,1fr)_2.25rem] items-start gap-x-3',
     selected && 'bg-raised',
+  )
+
+  const claim = (
+    <>
+      {finding.implication && <span className="block text-base text-ink">{finding.implication}</span>}
+      <span className="block text-sm text-ink-2">{finding.detail}</span>
+      <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+        {/* "Clear", not "Strong": on a weakness, "Strong" reads as a strength. */}
+        <Tag tone={clear ? 'strong' : 'neutral'}>{clear ? 'Clear' : 'Notable'}</Tag>
+        <Tag tone={finding.confidence === 'low' ? 'warn' : 'neutral'}>{sample}</Tag>
+      </span>
+    </>
   )
 
   const content = compact ? (
@@ -55,14 +67,7 @@ export function FindingRow({ finding, matches, onSelect, compact, selected }: Fi
         </span>
         <span className="num pt-0.5 text-xs text-ink-3">{finding.id}</span>
       </span>
-      <span className="mt-1 block pl-7">
-        {finding.implication && <span className="block text-base text-ink">{finding.implication}</span>}
-        <span className="block text-sm text-ink-2">{finding.detail}</span>
-        <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-          <Tag tone={clear ? 'strong' : 'neutral'}>{clear ? 'Clear' : 'Notable'}</Tag>
-          <Tag tone={finding.confidence === 'low' ? 'warn' : 'neutral'}>{sample}</Tag>
-        </span>
-      </span>
+      <span className="mt-1 block pl-7">{claim}</span>
     </>
   ) : (
     <>
@@ -71,15 +76,7 @@ export function FindingRow({ finding, matches, onSelect, compact, selected }: Fi
         <span className="block text-base font-semibold text-ink">{finding.title}</span>
         <span className={cx('block text-xs', kind.tone)}>{kind.name}</span>
       </span>
-      <span>
-        {finding.implication && <span className="block text-base text-ink">{finding.implication}</span>}
-        <span className="block text-sm text-ink-2">{finding.detail}</span>
-      </span>
-      <span className="flex items-center gap-1.5">
-        {/* "Clear", not "Strong": on a weakness, "Strong" reads as a strength. */}
-        <Tag tone={clear ? 'strong' : 'neutral'}>{clear ? 'Clear' : 'Notable'}</Tag>
-        <Tag tone={finding.confidence === 'low' ? 'warn' : 'neutral'}>{sample}</Tag>
-      </span>
+      <span>{claim}</span>
       <span className="num pt-0.5 text-right text-xs text-ink-3">{finding.id}</span>
     </>
   )
