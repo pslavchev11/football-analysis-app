@@ -1,7 +1,8 @@
 # ScoutIQ: rules for agents
 
 ScoutIQ is a local-first opponent-analysis workstation for football coaches and analysts. It runs
-entirely on localhost and must be fully useful with deterministic analytics; there is no LLM in it.
+entirely on localhost and must be fully useful with deterministic analytics. A local language model
+is optional: it only rewords findings, and every screen works with it switched off.
 Plans live in `Fable 5.2 plans/`.
 
 ## Layout
@@ -14,21 +15,25 @@ backend/scoutiq/
   analytics/    scope prelude, team metrics, baseline, players, charts, profile
   findings/     rule table, pure engine, deterministic report
   live/         match day: provider adapters, SQLite cache and budgets, replay, halftime insight
+  llm/          optional model wording: client, grounding validator, playbook retrieval, report, ask
   api/          FastAPI app, routers under /api
+backend/playbook/   coaching notes (P01.md ...) the model may cite; general advice, never data
 backend/tests/  offline tests on synthetic fixtures + `data`-marked tests on real Euro 2024
-backend/scripts/record_fixture.py   saves a real provider response into tests/fixtures/live
+backend/scripts/    record_fixture.py (real provider responses), llm_bench.py, llm_eval.py
 frontend/src/
   styles/tokens.css   the design tokens (the only place colours and sizes are defined)
   lib/                pitch geometry, formatting, sorting, API types; unit-tested
-  components/         shell/ (frame), ui/ (primitives), pitch/ (Pitch and its layers), live/
+  components/         shell/ (frame), ui/ (primitives), pitch/ (Pitch and its layers), live/, llm/
   pages/              route components; Kit.tsx is the kitchen sink at /kit
   fixtures/kit.ts     real Euro 2024 values for the kit
 data/           gitignored: raw/statsbomb (downloaded JSON), parquet/, app.db (live cache, SQLite)
+models/         gitignored: the embedder's files, and the model file when LLAMA_CACHE points here
 ```
 
 ## Conventions
 
-- API prefix `/api`, backend on `127.0.0.1:8000`, frontend dev server on `5173` with a Vite proxy for `/api`.
+- API prefix `/api`, backend on `127.0.0.1:8000`, frontend dev server on `5173` with a Vite proxy for `/api`,
+  `llama-server` on `127.0.0.1:8081` (never assume its default port; it has changed between versions).
 - Pitch coordinates are StatsBomb's: x 0 to 120 (length), y 0 to 80 (width). **Every team always
   attacks toward x = 120.** y = 0 is the attacking team's left touchline.
 - IDs are StatsBomb integer IDs (`match_id`, `team_id`, `player_id`, `competition_id`, `season_id`).
@@ -113,6 +118,34 @@ data/           gitignored: raw/statsbomb (downloaded JSON), parquet/, app.db (l
   (`lib/live.ts` `isPulsing`); a replay says "Replay 67'" and never pulses or reads as "Live".
   A finished replay is not listed as a fixture (it would give away the ending). One `EventSource` per page, closed on unmount and at full time.
 
+## Model rules
+
+- **The model never computes and never retrieves match data.** It selects, orders and phrases
+  facts it is handed (findings, or the fact sentences `llm/ask.py` builds from templates).
+- **Every model-written line goes through `grounding.validate_line`** before it is shown: numbers,
+  formations and capitalised names must come from the sources cited **on that line**. Never loosen
+  the number check to raise a pass rate; fix the prompt, or add a real football term to
+  `FOOTBALL_TERMS`.
+- **Do not change `findings/report.py` to help the model.** It is the fallback and the baseline.
+  The caveats section never reaches the model.
+- Schemas for constrained output are plain dicts (`llm/schemas.py`), never pydantic: `$ref` breaks
+  llama.cpp's grammar converter silently. The server does not show the schema to the model, so the
+  system message ends with the shape; an `enum` cannot be empty.
+- Bump `PROMPT_VERSION` on every prompt change (it is part of the report cache key), then re-run
+  `make llm-eval` and update the measured numbers in the README.
+- A user's question only ever goes into a user message, and routing output is enum-constrained.
+- One generation at a time: hold `llm_client.slot()` for a whole job. `LLMBusy` is HTTP 409 for
+  ask and an `error` event on the report stream (an `EventSource` cannot read a failed response).
+- `/health` 503 "Loading model" is `loading`, not `down`. The cache key uses the file the server
+  loaded (`/props` `model_path`), because the alias stays the same when the model is swapped.
+- Playbook notes are files in `backend/playbook`; `playbook.lint` enforces 60 to 160 words, no
+  digits, the closing disclaimer sentence and known finding IDs. Tags are matched before vectors.
+  Changing the embedder, the SQLite backend or any note rebuilds the index by itself.
+- **Tests never need a model or a download.** `conftest.py` installs a `FakeClient` that is down
+  and the `HashEmbedder`; only `test_llm_live.py` (marker `llm`) talks to a real server.
+- UI: the model's text looks like the rest of the report. No typing cursor, no gradient or glow,
+  no sparkle icon. Finding chips lead to evidence; playbook chips open advice and say so.
+
 ## Frontend and design rules
 
 `frontend/` is a Vite + React + TypeScript SPA styled with Tailwind 4. `DESIGN.md` is the design
@@ -153,7 +186,7 @@ a website builder whose Stop hook blocks completion on rules this app must break
 `/impeccable init`; `PRODUCT.md` already answers its interview.
 
 **Definition of done for any UI change:** `npm run build`, `npm test`, and `make design-check` all
-pass; no literal colours or font sizes in components. `make design-check` needs `make web` running and runs the
+pass with the model stopped; no literal colours or font sizes in components. `make design-check` needs `make web` running and runs the
 detector from the repo root (it reads `.impeccable/config.json` from the working directory, so a run
 from `frontend/` silently drops the ignores);
 the only pre-approved detector ignores are the pitch SVG (`shape-assembled-illustration`: it is a

@@ -19,13 +19,27 @@ _REAL_PARQUET_DIR = config.PARQUET_DIR
 _EURO_EVENTS = _REAL_PARQUET_DIR / "events" / "competition_id=55" / "season_id=282" / "part-0.parquet"
 
 
+def _model_is_up() -> bool:
+    import httpx
+
+    from scoutiq.llm.client import DEFAULT_URL
+
+    try:
+        return httpx.get(f"{DEFAULT_URL}/health", timeout=3.0).status_code == 200
+    except httpx.HTTPError:
+        return False
+
+
 def pytest_collection_modifyitems(items):
-    if _EURO_EVENTS.exists():
-        return
-    skip = pytest.mark.skip(reason="Euro 2024 is not ingested (make ingest SET=euro2024)")
-    for item in items:
-        if "data" in item.keywords:
-            item.add_marker(skip)
+    skips = []
+    if not _EURO_EVENTS.exists():
+        skips.append(("data", "Euro 2024 is not ingested (make ingest SET=euro2024)"))
+    if any("llm" in item.keywords for item in items) and not _model_is_up():
+        skips.append(("llm", "no model server on 127.0.0.1:8081 (make llm)"))
+    for keyword, reason in skips:
+        for item in items:
+            if keyword in item.keywords:
+                item.add_marker(pytest.mark.skip(reason=reason))
 
 
 @pytest.fixture(autouse=True)
@@ -45,10 +59,25 @@ def _isolated_app_state(tmp_path_factory, monkeypatch):
     state = tmp_path_factory.mktemp("app-state")
     monkeypatch.setattr(config, "APP_DB", state / "app.db")
     monkeypatch.setattr(config, "ENV_FILE", state / ".env")
-    for name in ("FOOTBALL_DATA_TOKEN", "API_FOOTBALL_KEY", "SCOUTIQ_ENABLE_ESPN"):
+    for name in ("FOOTBALL_DATA_TOKEN", "API_FOOTBALL_KEY", "SCOUTIQ_ENABLE_ESPN", "SCOUTIQ_LLM_URL",
+                 "SCOUTIQ_LLM_MODEL", "SCOUTIQ_LLM_API_KEY", "SCOUTIQ_LLM_TIMEOUT"):
         monkeypatch.delenv(name, raising=False)
     yield
     db.close()
+
+
+@pytest.fixture(autouse=True)
+def _no_real_model():
+    """No test reaches a model server by accident: the default client is a fake that is down.
+    A test that wants answers installs its own ``FakeClient`` with ``llm_client.use``."""
+    from scoutiq.llm import client as llm_client
+    from scoutiq.llm import embedder
+
+    llm_client.use(llm_client.FakeClient(state="down"))
+    embedder.use(embedder.HashEmbedder())  # the real one downloads a model on first use
+    yield
+    llm_client.use(None)
+    embedder.use(None)
 
 
 @pytest.fixture
