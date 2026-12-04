@@ -1,6 +1,8 @@
 """How often does the model's wording pass validation? Runs the grounded report for every team.
 
-    python scripts/llm_eval.py [competition_id] [season_id] [--limit N]    (default: Euro 2024)
+    python scripts/llm_eval.py [competition_id] [season_id] [--limit N] [--team NAME]    (default: Euro 2024)
+
+``--team`` evaluates one team and writes ``data/llm_eval.<name>.json`` instead.
 
 Needs ``make llm`` running. Writes ``data/llm_eval.json``: per section whether the first attempt
 passed, the retry passed or the rule-based text was used, the seconds it took, and the ten most
@@ -37,6 +39,11 @@ def main(argv: list[str]) -> int:
         at = argv.index("--limit")
         limit = int(argv[at + 1])
         argv = argv[:at] + argv[at + 2:]
+    only = None
+    if "--team" in argv:
+        at = argv.index("--team")
+        only = argv[at + 1].casefold()
+        argv = argv[:at] + argv[at + 2:]
     cid, sid = (int(a) for a in (argv + ["55", "282"][len(argv):])[:2])
     client = llm_client.get_client()
     health = client.health()
@@ -53,7 +60,13 @@ def main(argv: list[str]) -> int:
             SELECT away_team_id, away_team_name FROM matches
             WHERE competition_id = $cid AND season_id = $sid)
         GROUP BY team_id ORDER BY name""",
-        {"cid": cid, "sid": sid})[:limit]
+        {"cid": cid, "sid": sid})
+    if only is not None:
+        teams = [t for t in teams if t["name"].casefold() == only]
+        if not teams:
+            print(f"No team named {only!r} in ({cid}, {sid}).")
+            return 1
+    teams = teams[:limit]
 
     results, keys = [], []
     for n, team in enumerate(teams, start=1):
@@ -97,7 +110,8 @@ def main(argv: list[str]) -> int:
         "error_kinds": dict(kinds.most_common()),
         "most_common_errors": [{"error": e, "count": c} for e, c in errors.most_common(10)],
     }
-    out = config.DATA_DIR / "llm_eval.json"
+    # A one-team run must not overwrite the full evaluation.
+    out = config.DATA_DIR / ("llm_eval.json" if only is None else f"llm_eval.{only.replace(' ', '_')}.json")
     out.write_text(json.dumps({"summary": summary, "teams": results}, ensure_ascii=False, indent=1) + "\n",
                    encoding="utf-8", newline="\n")
     print(json.dumps(summary, indent=1))
