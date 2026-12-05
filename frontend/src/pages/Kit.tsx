@@ -216,7 +216,8 @@ export default function Kit() {
           <div className="max-w-sm">
             <SectionHeading>Match stats</SectionHeading>
           </div>
-          <div>
+          {/* Extra space so the row below does not read as the tabs' panel. */}
+          <div className="mb-6">
             <Tabs
               label="Opponent sections"
               value={tab}
@@ -228,9 +229,6 @@ export default function Kit() {
                 { id: 'players', label: 'Players' },
               ]}
             />
-            <p role="tabpanel" aria-label={tab} className="px-3 pt-3 text-sm text-ink-2">
-              Panel for the {tab} tab.
-            </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
             <Segmented
