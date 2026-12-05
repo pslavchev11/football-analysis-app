@@ -15,12 +15,14 @@ type SegmentedProps<Value extends string> = {
   onChange: (value: Value) => void
   /** Names the group for assistive tech, e.g. "Sample". */
   label: string
+  /** Also writes the label beside the control, for a choice that is not explained by its options. */
+  showLabel?: boolean
 }
 
 /** A small exclusive choice, such as "All / Last 5 / Last 3". */
-export function Segmented<Value extends string>({ options, value, onChange, label }: SegmentedProps<Value>) {
+export function Segmented<Value extends string>({ options, value, onChange, label, showLabel }: SegmentedProps<Value>) {
   const group = useRef<HTMLDivElement>(null)
-  return (
+  const control = (
     <div
       ref={group}
       role="radiogroup"
@@ -57,5 +59,12 @@ export function Segmented<Value extends string>({ options, value, onChange, labe
         )
       })}
     </div>
+  )
+  if (!showLabel) return control
+  return (
+    <span className="inline-flex items-center gap-2 text-sm text-ink-2">
+      <span aria-hidden>{label}</span>
+      {control}
+    </span>
   )
 }

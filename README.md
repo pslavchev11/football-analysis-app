@@ -92,6 +92,10 @@ data/
 | `GET /api/matches/{match_id}` | the match plus the lineups of players who appeared |
 | `GET /api/matches/{match_id}/events?types=&team_id=&period=&limit=` | events ordered by `idx` |
 | `GET /api/matches/{match_id}/summary?max_period=` | both teams' metrics for that match and the xG timeline (`max_period=1` is halftime) |
+| `GET /api/matches/{match_id}/stats` | box score per team: goals, xG, non-penalty xG, shots, on target, big chances (xG ≥ 0.30), passes, pass accuracy, pass share |
+| `GET /api/matches/{match_id}/pressing` | per team: PPDA, pressures and successful ones (ball won within 5 s), counterpresses, regains, high turnovers, by third and on a 12 x 8 grid of counts |
+| `GET /api/matches/{match_id}/players` | per team, every player who played: minutes from events, goals, assists, xG, xA, key passes, progressive passes and carries, pressures, tackles, interceptions |
+| `GET /api/matches/{match_id}/shots` | both teams' shots in match order with player names, `on_target`, `big_chance` and `set_piece` |
 | `POST /api/admin/refresh` | re-reads what is on disk and clears the cached baselines |
 
 ### Opponent analysis

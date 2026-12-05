@@ -82,11 +82,16 @@ export type Shot = {
   outcome: string
   sub_type: string | null
   minute?: number
+  /** With `minute`, gives the tooltip's scoreboard minute ("45+2'"); without it no minute is shown. */
+  period?: number
   player?: string | null
 }
 
 /** `GET /api/teams/{id}/charts/pressure_grid`: row-major, row 0 is y 0..10 (the team's left). */
 export type HeatGrid = { cols: number; rows: number; cells: number[] }
+
+/** Counts per third of the pitch in the acting team's frame: defensive x < 40, middle, final x >= 80. */
+export type Thirds = Record<'defensive' | 'middle' | 'final', number>
 
 /** `GET /api/teams/{id}/charts/pass_network`. */
 export type PassNetwork = {

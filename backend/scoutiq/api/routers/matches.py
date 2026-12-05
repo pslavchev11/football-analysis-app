@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from ... import store
 from ...analytics.match import match_summary
+from ...analytics.match_tabs import match_players, match_pressing, match_shots, match_stats
 from ...analytics.scope import match_scope
 from ...ingest.schema import EVENT_SCHEMA
 from ..shapes import MATCH_COLUMNS, match_json
@@ -79,3 +80,31 @@ def get_summary(
 ) -> dict:
     """Both teams' metrics for this one match, plus the xG timeline. Shootouts never count."""
     return match_summary(_match_row(match_id), match_scope(match_id, max_period))
+
+
+# The match page's tabs. Totals for the whole match (extra time included, shootouts never).
+
+
+@router.get("/matches/{match_id}/stats")
+def get_stats(match_id: int) -> dict:
+    """Box score per team: goals, xG, shots, passes, pass share (a pass count, not possession)."""
+    return match_stats(_match_row(match_id), match_scope(match_id))
+
+
+@router.get("/matches/{match_id}/pressing")
+def get_pressing(match_id: int) -> dict:
+    """Per team: PPDA, pressures and regains, by third and on a 12 x 8 grid of counts."""
+    return match_pressing(_match_row(match_id), match_scope(match_id))
+
+
+@router.get("/matches/{match_id}/players")
+def get_players(match_id: int) -> dict:
+    """Per team, every player who played: minutes from events and match totals."""
+    return match_players(_match_row(match_id), match_scope(match_id))
+
+
+@router.get("/matches/{match_id}/shots")
+def get_shots(match_id: int) -> list[dict]:
+    """Both teams' shots in match order, in the shooter's frame, with names and outcome flags."""
+    _match_row(match_id)
+    return match_shots(match_scope(match_id))

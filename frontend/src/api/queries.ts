@@ -7,7 +7,11 @@ import type {
   Formations,
   Health,
   MatchDetail,
+  MatchPlayers,
+  MatchPressing,
   MatchRow,
+  MatchShotRow,
+  MatchStats,
   MatchSummary,
   Profile,
   Report,
@@ -113,26 +117,18 @@ export const useMatchSummary = (matchId: number) =>
     queryFn: () => apiGet<MatchSummary>(`/matches/${matchId}/summary`),
   })
 
-/** Shots of a match, both teams. */
+/** Both teams' shots in match order, with names and outcome flags. */
 export const useMatchShots = (matchId: number) =>
-  useQuery({
-    queryKey: ['match-shots', matchId],
-    queryFn: () =>
-      apiGet<MatchShot[]>(`/matches/${matchId}/events`, { types: 'Shot' }),
-  })
+  useQuery({ queryKey: ['match-shots', matchId], queryFn: () => apiGet<MatchShotRow[]>(`/matches/${matchId}/shots`) })
 
-export type MatchShot = {
-  event_id: string
-  team_id: number
-  period: number
-  minute: number
-  player_id: number | null
-  x: number | null
-  y: number | null
-  shot_xg: number | null
-  outcome: string | null
-  sub_type: string | null
-}
+export const useMatchStats = (matchId: number) =>
+  useQuery({ queryKey: ['match-stats', matchId], queryFn: () => apiGet<MatchStats>(`/matches/${matchId}/stats`) })
+
+export const useMatchPressing = (matchId: number) =>
+  useQuery({ queryKey: ['match-pressing', matchId], queryFn: () => apiGet<MatchPressing>(`/matches/${matchId}/pressing`) })
+
+export const useMatchPlayers = (matchId: number) =>
+  useQuery({ queryKey: ['match-players', matchId], queryFn: () => apiGet<MatchPlayers>(`/matches/${matchId}/players`) })
 
 export function useRefresh() {
   const client = useQueryClient()
