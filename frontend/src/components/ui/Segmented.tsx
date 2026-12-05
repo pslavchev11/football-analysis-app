@@ -2,7 +2,12 @@ import { useRef } from 'react'
 import { cx } from '../../lib/cx'
 import { focusByRole, rovingTarget } from '../../lib/roving'
 
-export type SegmentedOption<Value extends string = string> = { value: Value; label: string }
+export type SegmentedOption<Value extends string = string> = {
+  value: Value
+  label: string
+  /** Cannot be chosen right now. Say why next to the control; a greyed label explains nothing. */
+  disabled?: boolean
+}
 
 type SegmentedProps<Value extends string> = {
   options: SegmentedOption<Value>[]
@@ -31,16 +36,19 @@ export function Segmented<Value extends string>({ options, value, onChange, labe
             role="radio"
             aria-checked={checked}
             tabIndex={checked ? 0 : -1}
+            disabled={option.disabled}
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => {
               const next = rovingTarget(event, index, options.length)
               if (next === null) return
               event.preventDefault()
+              if (options[next].disabled) return
               onChange(options[next].value)
               focusByRole(group.current, 'radio', next)
             }}
             className={cx(
               'h-7 px-3 text-sm whitespace-nowrap transition-colors duration-150 ease-out',
+              'disabled:pointer-events-none disabled:opacity-50',
               checked ? 'bg-ink-2 font-semibold text-ground' : 'text-ink-2 hover:text-ink',
             )}
           >

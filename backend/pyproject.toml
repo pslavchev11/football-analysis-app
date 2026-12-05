@@ -10,6 +10,9 @@ dependencies = [
     "pyarrow>=26",
     "httpx>=0.28",
     "pydantic>=2.14",
+    # Playbook retrieval for the optional model wording: vectors in SQLite, embeddings in-process.
+    "sqlite-vec>=0.1.9",
+    "fastembed>=0.9",
 ]
 
 [dependency-groups]
@@ -25,7 +28,10 @@ packages = ["scoutiq"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["data: needs ingested Euro 2024 Parquet"]
+markers = [
+    "data: needs ingested Euro 2024 Parquet",
+    "llm: needs a running llama-server (make llm)",
+]
 
 [tool.ruff]
 line-length = 110
@@ -34,3 +40,6 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 ignore = ["B008"]  # FastAPI's Query()/Depends() defaults
+
+[tool.ruff.lint.per-file-ignores]
+"scoutiq/llm/prompts.py" = ["E501"]  # prompt text is kept verbatim, one rule per line

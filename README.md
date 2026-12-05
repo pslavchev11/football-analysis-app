@@ -5,7 +5,11 @@ opponent from event data, shows the evidence behind every claim, and follows a m
 Everything runs on localhost.
 
 **Status:** the data foundation, the analytics and findings API, the design system, the opponent
-screens and the live match centre are in place.
+screens, the live match centre and the optional model wording are in place.
+
+**The app works without the model.** Every screen, the report included, is built from
+deterministic analytics. A local language model can reword the report and answer questions, but it
+is an extra: nothing needs it, and nothing breaks when it is not running.
 
 ## Quick start
 
@@ -39,7 +43,11 @@ The Makefile only wraps these commands. Run them from `backend/`:
 | test | `uv run python -m pytest` | `.venv\Scripts\python -m pytest` |
 | lint | `uv run python -m ruff check .` | `.venv\Scripts\python -m ruff check .` |
 
+| playbook index | `uv run python -m scoutiq.llm.playbook` | `.venv\Scripts\python -m scoutiq.llm.playbook` |
+| model evaluation | `uv run python scripts/llm_eval.py` | `.venv\Scripts\python scripts\llm_eval.py` |
+
 `pip install --group` needs pip 25.1 or newer (`python -m pip install --upgrade pip`).
+`make llm` is one command; it is written out under [Local model](#local-model).
 
 ## Ingesting data
 
@@ -105,6 +113,23 @@ curl -s "localhost:8000/api/teams/768/findings?competition_id=55&season_id=282"
 
 In a single-club dataset there is no league average: `baseline.valid` is `false`, metrics come
 without z-scores, and only the findings that need no baseline are returned.
+
+### Model wording
+
+All optional. With no model running, the grounded report still answers with the rule-based text.
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/llm/status` | `{"state": "ready"\|"loading"\|"down", "model", "local", "playbook_notes", "embedder"}`. `local` is false when the model URL points off this machine |
+| `GET /api/teams/{team_id}/report/grounded` (sample parameters as above, plus `refresh=1`) | Server-Sent Events: `event: section` four times, then `event: done`. Each section says whether its `source` is `model` or `rule_based` and, if rule-based, why. A model that is busy is `event: error` with `code: "busy"` |
+| `POST /api/teams/{team_id}/ask` body `{"question", "competition_id", "season_id", "last_n"?, "venue"?, "max_period"?}` | `{"intent", "lines": [{"text", "fact_ids"}], "facts": [{"id", "text"}], "source"}`. 503 when the model is not running, 409 when it is busy |
+| `GET /api/playbook/{note_id}` | `{"id", "title", "applies_to", "body"}` |
+| `POST /api/llm/feedback` body `{"cache_key", "section", "line_index", "rating": 1\|-1, "comment"?}` | `{"ok": true}` |
+
+```
+curl -s localhost:8000/api/llm/status
+curl -N "localhost:8000/api/teams/772/report/grounded?competition_id=55&season_id=282"
+```
 
 ### Match day
 
@@ -174,6 +199,153 @@ match takes about two minutes, including a 20-second hold at half-time. Scores a
 arrive over one event stream; the xG chart and shot maps grow; from half-time on, each team gets
 up to three statements about where its first half departs from its earlier first halves.
 
+## Local model
+
+The Report tab has a "Model wording" switch and the hub has an Ask tab. Both use a language model
+that runs on this machine through `llama-server`, part of
+[llama.cpp](https://github.com/ggml-org/llama.cpp). Nothing is sent anywhere.
+
+### What the model does and does not do
+
+- **It never computes and never looks anything up.** It is handed the findings (and, for a
+  question, fact sentences the backend built) and only selects, orders and phrases them.
+- **Every line is checked before it is shown.** A line must cite a finding. Every number in it,
+  formations included, must appear in a finding cited **on that line**, and so must every
+  capitalised name that is not a team. A line that fails is sent back once with the reasons; if
+  the second attempt fails too, that section shows the rule-based text and says so.
+- **Caveats are never reworded.** Sample size and confidence are always stated by rule.
+- **Playbook notes are advice, not data.** The model may attach one of 18 short coaching notes
+  (`backend/playbook`) to a line that also cites a finding. They are labelled as general guidance
+  wherever they appear.
+- **What the check cannot catch:** a number written out in words ("two thirds") and an invented
+  claim with no number or name in it ("weak in the air"). The prompt forbids both; the thumbs under
+  each line record what slips through, with the prompt and the output, in `data/app.db`
+  (`llm_feedback`, `llm_log`). Read a report against the findings rail before trusting the wording.
+
+### Installing llama-server
+
+| System | Command |
+|---|---|
+| Windows | `winget install ggml.llamacpp` |
+| macOS, Linux | `brew install llama.cpp` |
+| anything | a release binary from <https://github.com/ggml-org/llama.cpp/releases> |
+
+Verified with build 12428 (`llama-server --version`). Then:
+
+```
+make llm
+```
+
+or, without make:
+
+```
+llama-server -hf bartowski/mistralai_Ministral-3-8B-Instruct-2512-GGUF:Q4_K_M --no-mmproj --host 127.0.0.1 --port 8081 -c 8192 -np 1 --alias scoutiq-llm
+```
+
+- **The first run downloads one file of about 5.2 GB** and needs internet once; add `--offline`
+  afterwards. Set `LLAMA_CACHE=./models` to keep the file inside the repository folder (it is
+  gitignored). The first report also downloads the playbook embedding model (about 67 MB, into
+  `models/fastembed`). After that, reports and questions work with no connection.
+- While the file loads, `/api/llm/status` says `loading` and the app says "Model is loading".
+  That is not an error; wait for `ready`.
+- The port is always passed explicitly. The default port of `llama-server` has changed between
+  versions.
+- `--no-mmproj` skips the vision projector, which `-hf` would otherwise download as well.
+- Windows: after `winget install`, open a new terminal so `llama-server` is on the PATH.
+
+### Choosing a model
+
+| Model | Licence | Q4_K_M file | Use it when |
+|---|---|---|---|
+| **Ministral 3 8B Instruct (2512)** | Apache 2.0 | 5.2 GB | the default; fits a 16 GB machine next to the app |
+| Ministral 3 3B Instruct (2512) | Apache 2.0 | 2.15 GB | 8 GB machines; expect plainer wording and more fallbacks |
+| Ministral 3 14B Instruct (2512) | Apache 2.0 | not measured | 32 GB machines |
+
+```
+make llm SCOUTIQ_LLM_REPO=bartowski/mistralai_Ministral-3-3B-Instruct-2512-GGUF SCOUTIQ_LLM_QUANT=Q4_K_M
+```
+
+Use an **Instruct** variant, not a Reasoning one (a thinking phase costs CPU time and fights the
+constrained output). **Do not use "Ministral 8B Instruct 2410"**, the older release most search
+results point at: it is under the Mistral Research Licence, which does not allow this use. Check the
+licence field of any repository you switch to. A report written by one model is never shown for
+another: the cache is keyed on the model file the server actually loaded.
+
+Settings (`.env`, see `.env.example`): `SCOUTIQ_LLM_URL` (default `http://127.0.0.1:8081`),
+`SCOUTIQ_LLM_MODEL`, `SCOUTIQ_LLM_API_KEY`, `SCOUTIQ_LLM_TIMEOUT` (seconds per call, default 180).
+
+**Hosted option, off by default.** Any OpenAI-compatible API works if `SCOUTIQ_LLM_URL` and
+`SCOUTIQ_LLM_API_KEY` point at it. **That sends the findings off this machine**, which is the
+opposite of local-first: the status endpoint then reports `"local": false` and the app labels the
+model "Not local".
+
+### Measured
+
+Measured on 2026-12-04/05 on a Windows 11 laptop: Intel i7-1165G7 (4 cores), 16 GB RAM, no
+discrete GPU. Model Ministral 3 8B Instruct Q4_K_M, llama.cpp build 12428, `PROMPT_VERSION`
+`2026-11-b`, the grounded report for all 24 Euro 2024 teams (`make llm-eval`).
+
+| | |
+|---|---|
+| Sections sent to the model | 49 (sections with no findings never reach it) |
+| Passed validation on the first attempt | 48 |
+| Passed after one retry | 1 |
+| Fell back to the rule-based wording | 0 |
+| **Sections using the model's wording** | **100%** (target: 80%) |
+| Seconds per report, median (range) | 76 (22 to 162) |
+| Generation speed | about 5.7 tokens/s; prompt processing about 58 tokens/s |
+
+The only validator rejections were four finding IDs written into the text (`id_in_text`) in one
+section, which the retry fixed. A section with four lines takes about a minute on this CPU; the
+shared prompt prefix is cached by the server, so the second and third sections start faster.
+
+Keep the machine awake during `make llm-eval`. A laptop that sleeps mid-call turns that call into a
+timeout and a fallback, which says nothing about the model. On 16 GB, close other large programs
+(another local model server in particular) first: the model needs about 6 GB.
+
+`make llm-eval` writes `data/llm_eval.json`; `python scripts/llm_eval.py --team Spain` evaluates one
+team into `data/llm_eval.spain.json` instead.
+
+**What the check cannot catch.** The validator rejects any number, formation or capitalised name
+that is not in the findings cited on that line. It does not catch spelled-out numbers ("two
+thirds"), and it cannot catch an invented qualitative claim ("weak in the air"). The prompt rules
+forbid both, and the thumbs up or down on each line is logged with the prompt and output; read a
+model-worded report against its findings before relying on it.
+
+### Adding a playbook note
+
+Create `backend/playbook/P19.md` (the next free number):
+
+```markdown
+---
+id: P19
+title: Defending a back-post overload
+applies_to: [F08]
+---
+Between 60 and 160 words of plain advice, with no digits anywhere (write "back five", not "5-3-2").
+
+General coaching guidance, not derived from this opponent's data.
+```
+
+- `applies_to` lists the findings the note answers (`F01` to `F19`). It may be empty: such a note
+  is found by meaning instead, through the vector index.
+- The body must end with the "General coaching guidance" sentence, exactly.
+- `make playbook-index` checks every note and rebuilds the index; it reports 18 notes (19 after
+  yours) and dimension 384. The index also rebuilds itself when a note changes, and reports written
+  with the old notes are regenerated rather than served from the cache.
+
+Retrieval is tags first (a note tagged to a finding that fired), then nearest notes by embedding
+to fill up to four. With the shipped notes the tags do nearly all the work; vectors start to
+matter once you add untagged notes of your own. Vectors live in `data/app.db` through `sqlite-vec`.
+On a Python built without SQLite extension loading (the system Python on macOS), they are ranked
+in Python instead, with the same results.
+
+### Tests against a real model
+
+`make test` never needs the model or any download. With `make llm` running, the two tests marked
+`llm` also run: they check that the server enforces the citation schema and that every line the
+model writes for Spain passes the validator.
+
 ## Frontend
 
 Requires Node 22 or newer. The dev server runs on <http://localhost:5173> and proxies `/api` to
@@ -220,6 +392,8 @@ the backend on port 8000.
   npx -y impeccable detect http://localhost:5173/c/55/282
   npx -y impeccable detect http://localhost:5173/c/55/282/team/772
   npx -y impeccable detect http://localhost:5173/c/55/282/team/772/chances
+  npx -y impeccable detect http://localhost:5173/c/55/282/team/772/report
+  npx -y impeccable detect http://localhost:5173/c/55/282/team/772/ask
   npx -y impeccable detect http://localhost:5173/match/3943043
   npx -y impeccable detect http://localhost:5173/live
   npx -y impeccable detect http://localhost:5173/live/replay/<session_id>
@@ -240,7 +414,9 @@ A UI change is done when `npm run build`, `npm test` and the design check all pa
 ## Tests
 
 `make test` runs everything. Tests that need real data are marked `data` and are skipped until
-Euro 2024 is ingested; the rest run offline against small synthetic fixtures.
+Euro 2024 is ingested; tests that need a running model are marked `llm` and are skipped until
+`make llm` answers. The rest run offline against small synthetic fixtures, a scripted model and a
+hash embedder.
 
 ## Data
 

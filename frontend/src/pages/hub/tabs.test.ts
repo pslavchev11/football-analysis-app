@@ -7,6 +7,7 @@ describe('resolveTab', () => {
     expect(resolveTab('build-up')).toBe('build-up')
     expect(resolveTab('set pieces')).toBe('set-pieces')
     expect(resolveTab('set_pieces')).toBe('set-pieces')
+    expect(resolveTab('ask')).toBe('ask')
   })
 
   it('renders Overview for anything unknown', () => {
