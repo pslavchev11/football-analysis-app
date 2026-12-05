@@ -7,6 +7,7 @@ import { ShotLayer } from '../../components/pitch/ShotLayer'
 import { ShotLegend } from '../../components/pitch/ShotLegend'
 import { type Column, DataTable } from '../../components/ui/DataTable'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { SectionHeading } from '../../components/ui/SectionHeading'
 import { Segmented } from '../../components/ui/Segmented'
 import { Skeleton, SkeletonRows } from '../../components/ui/Skeleton'
 import { Stat, StatRow } from '../../components/ui/Stat'
@@ -14,7 +15,7 @@ import { Tag } from '../../components/ui/Tag'
 import { EN_DASH, formatMetric } from '../../lib/format'
 import { SHOT_OUTCOME_LABELS, type ShotTableRow, shotTableRows, shotTally, toShots } from '../../lib/matchTabs'
 import { shotsSummary } from '../../lib/summaries'
-import { Loaded, PanelHeading } from './shared'
+import { Loaded } from './shared'
 
 const COLUMNS: Column<ShotTableRow>[] = [
   { id: 'minute', header: 'Min', headerTitle: 'Minute', accessor: (s) => s.order, cell: (s) => s.minuteText, numeric: true, sortable: true, width: '5rem' },
@@ -61,7 +62,7 @@ function TeamShots({ name, shots }: { name: string; shots: MatchShotRow[] }) {
           <Stat value={tally.shots} label="Shots" />
           <Stat value={tally.onTarget} label="On target" />
           <Stat value={tally.bigChances} label="Big chances" />
-          <Stat value={tally.xg.toFixed(2)} label="xG" />
+          <Stat value={tally.npxg.toFixed(2)} label="Non-penalty xG" />
         </StatRow>
       </div>
       <div className="max-w-md">
@@ -122,7 +123,7 @@ export default function ChancesTab({ match }: { match: MatchDetail }) {
                 {threshold != null && ` A big chance is a shot worth at least ${threshold.toFixed(2)} xG, penalties included: the event data has no big-chance tag.`}
               </p>
             </div>
-            <PanelHeading>All shots</PanelHeading>
+            <SectionHeading>All shots</SectionHeading>
             <div className="px-3 py-2">
               <Segmented
                 label="Team"

@@ -14,8 +14,3 @@ export function Loaded<T>({ query, skeleton, children }: { query: UseQueryResult
   }
   return <>{children(query.data)}</>
 }
-
-/** A small uppercase section heading, as the tables and the comparison use. */
-export function PanelHeading({ children }: { children: ReactNode }) {
-  return <h2 className="border-b border-line px-3 pt-3 pb-1.5 text-xs font-semibold tracking-[0.04em] text-ink-2 uppercase">{children}</h2>
-}

@@ -3,6 +3,7 @@ import type { LineupPlayer, MatchDetail, MatchSummary } from '../../api/types'
 import { XgTimeline } from '../../components/charts/XgTimeline'
 import { ChartFigure } from '../../components/hub/ChartFigure'
 import { ComparisonTable } from '../../components/ui/ComparisonTable'
+import { SectionHeading } from '../../components/ui/SectionHeading'
 import { Skeleton, SkeletonRows } from '../../components/ui/Skeleton'
 import { EN_DASH } from '../../lib/format'
 import { boxScoreSpecs, type ComparisonRowData, comparisonRows } from '../../lib/matchTabs'
@@ -38,7 +39,7 @@ function Lineup({ title, players }: { title: string; players: LineupPlayer[] }) 
   )
   return (
     <section aria-label={`${title} line-up`} className="min-w-0">
-      <h3 className="truncate border-b border-line px-3 pt-3 pb-1.5 text-xs font-semibold tracking-[0.04em] text-ink-2 uppercase">{title}</h3>
+      <SectionHeading level={3}>{title}</SectionHeading>
       <ul>{starters.map(row)}</ul>
       {subs.length > 0 && (
         <>
@@ -70,7 +71,7 @@ export default function OverviewTab({ match }: { match: MatchDetail }) {
                   rows={comparisonRows(home, away, boxScoreSpecs(data.big_chance_xg))}
                 />
                 <p className="max-w-prose px-3 py-2 text-xs text-pretty text-ink-3">
-                  Pass share is each side's share of the match's passes. Possession time is not in the event data, so it is not shown.
+                  Pass share is each side's share of the match's passes, a pass count rather than timed possession. Possession is not shown.
                 </p>
               </div>
             )

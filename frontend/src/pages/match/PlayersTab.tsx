@@ -59,9 +59,9 @@ export default function PlayersTab({ match }: { match: MatchDetail }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm text-ink-2">
-        Team
+      <div className="px-3 py-2">
         <Segmented
+          showLabel
           label="Team"
           value={side}
           onChange={(next) => {

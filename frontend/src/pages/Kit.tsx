@@ -28,6 +28,7 @@ import { Field, Select, TextInput } from '../components/ui/Field'
 import { FindingRow } from '../components/ui/FindingRow'
 import { LiveDot } from '../components/ui/LiveDot'
 import { MetricRow } from '../components/ui/MetricRow'
+import { SectionHeading } from '../components/ui/SectionHeading'
 import { Segmented } from '../components/ui/Segmented'
 import { SkeletonRows } from '../components/ui/Skeleton'
 import { Stat, StatRow } from '../components/ui/Stat'
@@ -210,8 +211,11 @@ export default function Kit() {
         </div>
       </Section>
 
-      <Section title="Controls" note="Tabs and the segmented control move with the arrow keys.">
+      <Section title="Controls" note="Tabs and the segmented control move with the arrow keys. With showLabel the segmented control writes its name beside it. A section heading is the small uppercase line over a panel.">
         <div className="flex flex-col gap-5">
+          <div className="max-w-sm">
+            <SectionHeading>Match stats</SectionHeading>
+          </div>
           <div>
             <Tabs
               label="Opponent sections"
@@ -230,6 +234,7 @@ export default function Kit() {
           </div>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
             <Segmented
+              showLabel
               label="Sample"
               value={sample}
               onChange={setSample}

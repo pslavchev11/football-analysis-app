@@ -94,10 +94,10 @@ describe('shotTally', () => {
       shot({ outcome: 'Blocked', on_target: false, xg: 0.05 }),
       shot({ outcome: 'Off T', on_target: false, sub_type: 'Penalty', xg: 0.7835, big_chance: true }),
     ])
-    expect(t).toEqual({ shots: 3, onTarget: 1, goals: 1, xg: expect.closeTo(1.2535, 6), bigChances: 2, penalties: 1 })
+    expect(t).toEqual({ shots: 3, onTarget: 1, goals: 1, xg: expect.closeTo(1.2535, 6), npxg: expect.closeTo(0.47, 6), bigChances: 2, penalties: 1 })
   })
   it('is all zeros for no shots', () => {
-    expect(shotTally([])).toEqual({ shots: 0, onTarget: 0, goals: 0, xg: 0, bigChances: 0, penalties: 0 })
+    expect(shotTally([])).toEqual({ shots: 0, onTarget: 0, goals: 0, xg: 0, npxg: 0, bigChances: 0, penalties: 0 })
   })
 })
 
@@ -162,6 +162,14 @@ describe('thirds', () => {
     const none = { defensive: 0, middle: 0, final: 0 }
     expect(thirdShares(none)).toEqual({ defensive: null, middle: null, final: null })
     expect(thirdsSummary(none, 'regains')).toBe('No regains recorded.')
+  })
+  it('says how many have no location when the total is larger', () => {
+    const spain = { defensive: 53, middle: 53, final: 56 }
+    expect(thirdsSummary(spain, 'pressures', 162)).not.toContain('no recorded location')
+    expect(thirdsSummary(spain, 'pressures', 164)).toBe(
+      '164 pressures: 33% in their defensive third, 33% in the middle, 35% in the final third. 2 have no recorded location.',
+    )
+    expect(thirdsSummary({ defensive: 0, middle: 0, final: 0 }, 'pressures', 1)).toBe('Pressures: 1, none with a recorded location.')
   })
   it('finds one scale for two grids', () => {
     expect(sharedMax([{ cols: 2, rows: 1, cells: [1, 4] }, { cols: 2, rows: 1, cells: [6, 0] }])).toBe(6)

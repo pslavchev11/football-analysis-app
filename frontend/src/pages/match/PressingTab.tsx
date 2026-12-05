@@ -9,7 +9,7 @@ import { ComparisonTable } from '../../components/ui/ComparisonTable'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Segmented } from '../../components/ui/Segmented'
 import { Skeleton, SkeletonRows } from '../../components/ui/Skeleton'
-import { comparisonRows, pressingSpecs, sharedMax, thirdsSummary } from '../../lib/matchTabs'
+import { comparisonRows, locatedCount, pressingSpecs, sharedMax, thirdsSummary } from '../../lib/matchTabs'
 import { Loaded } from './shared'
 
 type Kind = 'pressures' | 'regains'
@@ -22,12 +22,11 @@ const NOUN: Record<Kind, { one: string; many: string }> = {
 
 function TeamPitch({ team, kind, view, max }: { team: MatchTeamPressing; kind: Kind; view: View; max: number }) {
   const thirds = team.thirds[kind]
-  const summary = thirdsSummary(thirds, NOUN[kind].many)
-  const total = team[kind]
+  const summary = thirdsSummary(thirds, NOUN[kind].many, team[kind])
   return (
     <ChartFigure title={`${team.team.name} ${NOUN[kind].many}`} summary={summary} chartName={`match_${kind}`}>
-      {total === 0 ? (
-        <EmptyState message={`No ${NOUN[kind].many} recorded for ${team.team.name}.`} />
+      {locatedCount(thirds) === 0 ? (
+        <EmptyState message={`No ${NOUN[kind].many} with a location for ${team.team.name}.`} />
       ) : (
         <div className="mx-auto max-w-xs">
           <Pitch orientation="vertical" aria-label={`${team.team.name} ${NOUN[kind].many} by ${view === 'grid' ? '10-yard cell' : 'third'}. ${summary}`}>
@@ -81,9 +80,8 @@ export default function PressingTab({ match }: { match: MatchDetail }) {
             </div>
             <div className="min-w-0 border-line desk:border-l">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-3 pt-3">
-                <span className="flex items-center gap-2 text-sm text-ink-2">
-                  Show
-                  <Segmented
+                <Segmented
+                    showLabel
                     label="Show"
                     value={kind}
                     onChange={setKind}
@@ -92,10 +90,8 @@ export default function PressingTab({ match }: { match: MatchDetail }) {
                       { value: 'regains', label: 'Regains' },
                     ]}
                   />
-                </span>
-                <span className="flex items-center gap-2 text-sm text-ink-2">
-                  View
-                  <Segmented
+                <Segmented
+                    showLabel
                     label="View"
                     value={view}
                     onChange={setView}
@@ -104,7 +100,6 @@ export default function PressingTab({ match }: { match: MatchDetail }) {
                       { value: 'thirds', label: 'Thirds' },
                     ]}
                   />
-                </span>
               </div>
               <div className="grid grid-cols-2">
                 <TeamPitch team={home} kind={kind} view={view} max={max} />

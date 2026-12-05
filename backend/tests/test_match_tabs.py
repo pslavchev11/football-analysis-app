@@ -80,6 +80,9 @@ EXTRA = [
     _event(112, "25:30", "Shot", RS, 209, 14, RS, [108.0, 40.0],
            shot={"statsbomb_xg": 0.7835, "end_location": [120.0, 47.0, 1.0], "outcome": _named("Off T"),
                  "type": _named("Penalty"), "body_part": _named("Right Foot")}),
+    # A Northfield pressure recorded without a location: in the totals, in no third or cell.
+    # Nothing is won within 5 seconds: the interception at 26:00 came before it.
+    _event(114, "26:30", "Pressure", NF, 109, 14, RS),
     # Northfield win the ball deep.
     _event(113, "26:00", "Interception", NF, 108, 14, RS, [20.0, 40.0],
            interception={"outcome": _named("Won")}),
@@ -125,8 +128,9 @@ def test_stats_box_score(rich):
 
 def test_pressing(rich):
     home, away = by_side(match_pressing(*rich)).values()
-    assert home["pressures"] == 1 and home["successful_pressures"] == 1
-    assert home["pressure_success_pct"] == pytest.approx(100.0)
+    # the high press that won the ball, and the unlocated one that did not
+    assert home["pressures"] == 2 and home["successful_pressures"] == 1
+    assert home["pressure_success_pct"] == pytest.approx(50.0)
     assert home["thirds"]["pressures"] == {"defensive": 0, "middle": 0, "final": 1}
     assert home["regains"] == 2 and home["high_regains"] == 1
     assert home["thirds"]["regains"] == {"defensive": 1, "middle": 0, "final": 1}
@@ -141,9 +145,9 @@ def test_pressing(rich):
     grid = home["grids"]["pressures"]
     assert (grid["cols"], grid["rows"], len(grid["cells"])) == (12, 8, 96)
     assert sum(grid["cells"]) == 1 and grid["cells"][3 * 12 + 10] == 1  # x 100, y 30: row 3, col 10
-    for team in (home, away):
-        for kind in ("pressures", "regains"):
-            assert sum(team["grids"][kind]["cells"]) == team[kind] == sum(team["thirds"][kind].values())
+    assert sum(home["thirds"]["pressures"].values()) == sum(grid["cells"]) == home["pressures"] - 1
+    for team, kind in ((home, "regains"), (away, "pressures"), (away, "regains")):
+        assert sum(team["grids"][kind]["cells"]) == team[kind] == sum(team["thirds"][kind].values())
     # PPDA is the team metric, not a second definition
     metrics = team_metrics(rich[1])
     assert home["ppda"] == metrics[NF]["ppda"] and away["ppda"] == metrics[RS]["ppda"]
@@ -175,6 +179,7 @@ def test_players(rich):
     assert (nine["goals"], nine["shots"], nine["shots_on_target"]) == (1, 2, 2)
     assert nine["xg"] == pytest.approx(0.557)  # the shootout penalty is not in it
     assert nine["progressive_carries"] == 1 and nine["progressive_passes"] == 0  # kick-off goes back
+    assert nine["pressures"] == 1  # the unlocated one counts for the player too
 
     seven = nf[107]
     assert (seven["pressures"], seven["key_passes"], seven["xa"]) == (1, 1, pytest.approx(0.137))

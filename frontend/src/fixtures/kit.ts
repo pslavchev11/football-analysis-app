@@ -213,24 +213,24 @@ export const PLAYERS: (Player & { team: string })[] = [
   },
 ]
 
-/** Spain's 16 shots in the final, in Spain's frame. Goals: Williams 46', Oyarzabal 85'. */
+/** Spain's 16 shots in the final, in Spain's frame. Goals: Williams 47', Oyarzabal 86' (StatsBomb minutes 46 and 85). */
 export const SHOTS: Shot[] = [
-  { x: 115.6, y: 28.4, xg: 0.068, outcome: 'Blocked', sub_type: 'Open Play', minute: 11, player: 'Nico Williams' },
-  { x: 112.9, y: 36.2, xg: 0.117, outcome: 'Off T', sub_type: 'Open Play', minute: 12, player: 'Robin Le Normand' },
-  { x: 101.2, y: 49.8, xg: 0.048, outcome: 'Saved', sub_type: 'Open Play', minute: 27, player: 'Fabián Ruiz' },
-  { x: 95.0, y: 31.2, xg: 0.027, outcome: 'Blocked', sub_type: 'Open Play', minute: 34, player: 'Daniel Olmo' },
-  { x: 113.9, y: 30.2, xg: 0.078, outcome: 'Blocked', sub_type: 'Open Play', minute: 42, player: 'Álvaro Morata' },
-  { x: 109.9, y: 28.0, xg: 0.112, outcome: 'Goal', sub_type: 'Open Play', minute: 46, player: 'Nico Williams' },
-  { x: 108.8, y: 32.1, xg: 0.246, outcome: 'Off T', sub_type: 'Open Play', minute: 48, player: 'Daniel Olmo' },
-  { x: 95.8, y: 46.1, xg: 0.025, outcome: 'Blocked', sub_type: 'Open Play', minute: 54, player: 'Álvaro Morata' },
-  { x: 110.9, y: 51.0, xg: 0.243, outcome: 'Wayward', sub_type: 'Open Play', minute: 54, player: 'Álvaro Morata' },
-  { x: 97.2, y: 43.4, xg: 0.049, outcome: 'Off T', sub_type: 'Open Play', minute: 55, player: 'Nico Williams' },
-  { x: 103.5, y: 49.7, xg: 0.162, outcome: 'Saved', sub_type: 'Open Play', minute: 65, player: 'Lamine Yamal' },
-  { x: 111.9, y: 43.8, xg: 0.098, outcome: 'Blocked', sub_type: 'Open Play', minute: 66, player: 'Aymeric Laporte' },
-  { x: 93.3, y: 35.9, xg: 0.033, outcome: 'Off T', sub_type: 'Open Play', minute: 69, player: 'Fabián Ruiz' },
-  { x: 112.0, y: 24.9, xg: 0.038, outcome: 'Saved', sub_type: 'Open Play', minute: 71, player: 'Mikel Oyarzabal' },
-  { x: 107.2, y: 50.2, xg: 0.164, outcome: 'Saved', sub_type: 'Open Play', minute: 81, player: 'Lamine Yamal' },
-  { x: 111.2, y: 36.3, xg: 0.283, outcome: 'Goal', sub_type: 'Open Play', minute: 85, player: 'Mikel Oyarzabal' },
+  { x: 115.6, y: 28.4, xg: 0.068, outcome: 'Blocked', sub_type: 'Open Play', minute: 11, period: 1, player: 'Nico Williams' },
+  { x: 112.9, y: 36.2, xg: 0.117, outcome: 'Off T', sub_type: 'Open Play', minute: 12, period: 1, player: 'Robin Le Normand' },
+  { x: 101.2, y: 49.8, xg: 0.048, outcome: 'Saved', sub_type: 'Open Play', minute: 27, period: 1, player: 'Fabián Ruiz' },
+  { x: 95.0, y: 31.2, xg: 0.027, outcome: 'Blocked', sub_type: 'Open Play', minute: 34, period: 1, player: 'Daniel Olmo' },
+  { x: 113.9, y: 30.2, xg: 0.078, outcome: 'Blocked', sub_type: 'Open Play', minute: 42, period: 1, player: 'Álvaro Morata' },
+  { x: 109.9, y: 28.0, xg: 0.112, outcome: 'Goal', sub_type: 'Open Play', minute: 46, period: 2, player: 'Nico Williams' },
+  { x: 108.8, y: 32.1, xg: 0.246, outcome: 'Off T', sub_type: 'Open Play', minute: 48, period: 2, player: 'Daniel Olmo' },
+  { x: 95.8, y: 46.1, xg: 0.025, outcome: 'Blocked', sub_type: 'Open Play', minute: 54, period: 2, player: 'Álvaro Morata' },
+  { x: 110.9, y: 51.0, xg: 0.243, outcome: 'Wayward', sub_type: 'Open Play', minute: 54, period: 2, player: 'Álvaro Morata' },
+  { x: 97.2, y: 43.4, xg: 0.049, outcome: 'Off T', sub_type: 'Open Play', minute: 55, period: 2, player: 'Nico Williams' },
+  { x: 103.5, y: 49.7, xg: 0.162, outcome: 'Saved', sub_type: 'Open Play', minute: 65, period: 2, player: 'Lamine Yamal' },
+  { x: 111.9, y: 43.8, xg: 0.098, outcome: 'Blocked', sub_type: 'Open Play', minute: 66, period: 2, player: 'Aymeric Laporte' },
+  { x: 93.3, y: 35.9, xg: 0.033, outcome: 'Off T', sub_type: 'Open Play', minute: 69, period: 2, player: 'Fabián Ruiz' },
+  { x: 112.0, y: 24.9, xg: 0.038, outcome: 'Saved', sub_type: 'Open Play', minute: 71, period: 2, player: 'Mikel Oyarzabal' },
+  { x: 107.2, y: 50.2, xg: 0.164, outcome: 'Saved', sub_type: 'Open Play', minute: 81, period: 2, player: 'Lamine Yamal' },
+  { x: 111.2, y: 36.3, xg: 0.283, outcome: 'Goal', sub_type: 'Open Play', minute: 85, period: 2, player: 'Mikel Oyarzabal' },
 ]
 
 /** Spain's pressures per 90 over the tournament, on the API's 12 x 8 grid. */

@@ -21,7 +21,8 @@ _ON_TARGET_SQL = "outcome IN (" + ", ".join(f"'{o}'" for o in ON_TARGET) + ")"
 
 # The thirds of the pitch in the acting team's own frame (it attacks toward x = 120).
 THIRDS = ("defensive", "middle", "final")
-_THIRD_SQL = "CASE WHEN x < 40 THEN 'defensive' WHEN x < 80 THEN 'middle' ELSE 'final' END"
+_THIRD_SQL = ("CASE WHEN x IS NULL THEN NULL WHEN x < 40 THEN 'defensive'"
+              " WHEN x < 80 THEN 'middle' ELSE 'final' END")
 
 # A pressure succeeds when the pressing team wins the ball back within this many seconds: it makes
 # a regain (below) or starts a possession of its own (a throw-in won counts only if taken in time).
@@ -74,6 +75,9 @@ def match_pressing(row: dict, scope: Scope) -> dict:
     """Per team: PPDA, pressures (and how many won the ball back within 5 seconds), regains, and
     where both happened, as thirds and as a 12 x 8 grid of counts in the team's own frame.
 
+    Totals count every pressure and regain, as the team metrics do; one recorded without a
+    location is in the totals but in no third and no grid cell.
+
     A regain uses the same definition as the high-regains metric: a ball recovery, an
     interception, or a won tackle. High regains are the regains in the final third (x >= 80)."""
     located = query(scope, f"""
@@ -95,11 +99,11 @@ def match_pressing(row: dict, scope: Scope) -> dict:
           FROM sample s JOIN ev e ON e.match_id=s.match_id AND e.team_id=s.team_id
           WHERE e.type='Pressure' OR {REGAIN})
         SELECT team_id, kind, {_THIRD_SQL} AS third,
-          least(floor(x / 10), {charts.GRID_COLS - 1})::INT AS col,
-          least(floor(y / 10), {charts.GRID_ROWS - 1})::INT AS row,
+          CASE WHEN y IS NOT NULL THEN least(floor(x / 10), {charts.GRID_COLS - 1})::INT END AS col,
+          CASE WHEN x IS NOT NULL THEN least(floor(y / 10), {charts.GRID_ROWS - 1})::INT END AS row,
           count(*) AS n, count(*) FILTER (WHERE won) AS won,
           count(*) FILTER (WHERE counterpress) AS counterpress
-        FROM acts WHERE x IS NOT NULL AND y IS NOT NULL
+        FROM acts
         GROUP BY ALL""")
     metrics = team_metrics(scope)
 
@@ -115,10 +119,13 @@ def match_pressing(row: dict, scope: Scope) -> dict:
         team = out.get(r["team_id"])
         if team is None:
             continue
+        # Totals count every event; an event with no location is in no third and no cell.
         kind, n = r["kind"], r["n"]
         team[kind] += n
-        team["thirds"][kind][r["third"]] += n
-        team["cells"][kind][max(r["row"], 0) * charts.GRID_COLS + max(r["col"], 0)] += n
+        if r["third"] is not None:
+            team["thirds"][kind][r["third"]] += n
+        if r["row"] is not None and r["col"] is not None:
+            team["cells"][kind][max(r["row"], 0) * charts.GRID_COLS + max(r["col"], 0)] += n
         if kind == "pressures":
             team["successful_pressures"] += r["won"]
             team["counterpressures"] += r["counterpress"]

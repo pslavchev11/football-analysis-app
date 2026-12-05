@@ -23,7 +23,8 @@ type ShotLayerProps = {
 function describe(shot: Shot): string {
   const parts = [
     shot.player,
-    shot.minute == null ? null : shot.period != null ? minuteLabel(shot.period, shot.minute) : `${shot.minute}'`,
+    // Only the event's own period and minute give the scoreboard minute; StatsBomb's counts from 0.
+    shot.minute != null && shot.period != null ? minuteLabel(shot.period, shot.minute) : null,
     shot.xg != null ? `xG ${shot.xg.toFixed(2)}` : null,
     shot.outcome,
   ]

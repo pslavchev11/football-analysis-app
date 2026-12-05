@@ -50,7 +50,8 @@ export function shotOutcome(outcome: string | null | undefined): ShotOutcome {
   }
 }
 
-export type ShotTally = { shots: number; onTarget: number; goals: number; xg: number; bigChances: number; penalties: number }
+/** `xg` includes penalties; `npxg` leaves them out, as the shot maps do. */
+export type ShotTally = { shots: number; onTarget: number; goals: number; xg: number; npxg: number; bigChances: number; penalties: number }
 
 /** Totals of a list of shots, using the API's own `on_target` and `big_chance` flags. */
 export function shotTally(shots: readonly Pick<MatchShotRow, 'xg' | 'outcome' | 'sub_type' | 'on_target' | 'big_chance'>[]): ShotTally {
@@ -60,10 +61,11 @@ export function shotTally(shots: readonly Pick<MatchShotRow, 'xg' | 'outcome' | 
       onTarget: t.onTarget + (s.on_target ? 1 : 0),
       goals: t.goals + (s.outcome === 'Goal' ? 1 : 0),
       xg: t.xg + (s.xg ?? 0),
+      npxg: t.npxg + (s.sub_type === 'Penalty' ? 0 : (s.xg ?? 0)),
       bigChances: t.bigChances + (s.big_chance ? 1 : 0),
       penalties: t.penalties + (s.sub_type === 'Penalty' ? 1 : 0),
     }),
-    { shots: 0, onTarget: 0, goals: 0, xg: 0, bigChances: 0, penalties: 0 },
+    { shots: 0, onTarget: 0, goals: 0, xg: 0, npxg: 0, bigChances: 0, penalties: 0 },
   )
 }
 
@@ -179,13 +181,26 @@ export function thirdShares(thirds: Thirds): Record<keyof Thirds, number | null>
   return { defensive: share(thirds.defensive), middle: share(thirds.middle), final: share(thirds.final) }
 }
 
-/** "53 pressures: 33% in their defensive third, 33% in the middle, 35% in the final third." */
-export function thirdsSummary(thirds: Thirds, noun: string): string {
-  const total = thirds.defensive + thirds.middle + thirds.final
-  if (total === 0) return `No ${noun} recorded.`
+/** How many events have a location, i.e. are drawn in a third. */
+export function locatedCount(thirds: Thirds): number {
+  return thirds.defensive + thirds.middle + thirds.final
+}
+
+/**
+ * "53 pressures: 33% in their defensive third, 33% in the middle, 35% in the final third." With
+ * `total` (every event, located or not) larger than the located count, it says how many have no
+ * location, so the sentence agrees with the totals beside it.
+ */
+export function thirdsSummary(thirds: Thirds, noun: string, total?: number): string {
+  const located = locatedCount(thirds)
+  const all = Math.max(total ?? located, located)
+  if (all === 0) return `No ${noun} recorded.`
+  const missing = all - located
+  const tail = missing > 0 ? ` ${missing} ${missing === 1 ? 'has' : 'have'} no recorded location.` : ''
+  if (located === 0) return `${noun[0].toUpperCase()}${noun.slice(1)}: ${all}, none with a recorded location.`
   const s = thirdShares(thirds)
   const pct = (v: number | null) => `${Math.round(v ?? 0)}%`
-  return `${total} ${noun}: ${pct(s.defensive)} in their defensive third, ${pct(s.middle)} in the middle, ${pct(s.final)} in the final third.`
+  return `${all} ${noun}: ${pct(s.defensive)} in their defensive third, ${pct(s.middle)} in the middle, ${pct(s.final)} in the final third.${tail}`
 }
 
 /** The largest cell over several grids, so two teams' heat maps share one scale. */

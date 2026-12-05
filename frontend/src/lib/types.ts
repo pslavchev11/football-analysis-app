@@ -82,7 +82,7 @@ export type Shot = {
   outcome: string
   sub_type: string | null
   minute?: number
-  /** With `period`, the tooltip writes the scoreboard minute ("45+2'"). */
+  /** With `minute`, gives the tooltip's scoreboard minute ("45+2'"); without it no minute is shown. */
   period?: number
   player?: string | null
 }

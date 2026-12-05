@@ -1,6 +1,7 @@
 import { formatMetric } from '../../lib/format'
 import type { ComparisonRowData } from '../../lib/matchTabs'
 import { ComparisonBar } from './ComparisonBar'
+import { SectionHeading } from './SectionHeading'
 
 type ComparisonTableProps = {
   /** The section heading, e.g. "Match stats". */
@@ -18,7 +19,7 @@ type ComparisonTableProps = {
 export function ComparisonTable({ title, leftName, rightName, rows }: ComparisonTableProps) {
   return (
     <section aria-label={title} className="min-w-0">
-      <h2 className="border-b border-line px-3 pt-3 pb-1.5 text-xs font-semibold tracking-[0.04em] text-ink-2 uppercase">{title}</h2>
+      <SectionHeading>{title}</SectionHeading>
       <div className="grid h-9 grid-cols-[5rem_minmax(0,1fr)_5rem] items-center border-b border-line px-3 text-xs text-ink-3">
         <span className="truncate" title={leftName}>
           {leftName}
