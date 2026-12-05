@@ -75,7 +75,7 @@ web-test:
 # error state and pass trivially. WEB can point at another dev server (make design-check WEB=...).
 WEB ?= http://localhost:5173
 # The Report tab is scanned in its rule-based wording: the model wording opens an event stream.
-DESIGN_ROUTES := kit c/55/282 c/55/282/team/772 c/55/282/team/772/chances c/55/282/team/772/report   c/55/282/team/772/ask match/3943043 live
+DESIGN_ROUTES := kit c/55/282 c/55/282/team/772 c/55/282/team/772/chances c/55/282/team/772/report   c/55/282/team/772/ask match/3943043 match/3943043/pressing match/3943043/chances match/3943043/players live
 # The live match view needs a replay session. It is started at the 119th minute at 120x, so it is
 # at full time within a second: the page then shows every panel (timeline, xG, shot maps,
 # halftime insight) and nothing on it moves. The pulsing dot itself is checked on the kit.

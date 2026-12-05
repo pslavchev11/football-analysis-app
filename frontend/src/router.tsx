@@ -5,7 +5,7 @@ import Home from './pages/Home'
 import Hub from './pages/hub/Hub'
 import LiveIndex from './pages/live/LiveIndex'
 import LiveMatch from './pages/live/LiveMatch'
-import Match from './pages/Match'
+import Match from './pages/match/Match'
 import NotFound from './pages/NotFound'
 import Root, { type CrumbHandle } from './pages/Root'
 
@@ -34,7 +34,7 @@ export const router = createBrowserRouter([
               { path: 'team/:teamId/:tab?', handle: crumb(TeamCrumb), element: <Hub /> },
             ],
           },
-          { path: 'match/:matchId', handle: crumb(MatchCrumb), element: <Match /> },
+          { path: 'match/:matchId/:tab?', handle: crumb(MatchCrumb), element: <Match /> },
         ],
       },
       {

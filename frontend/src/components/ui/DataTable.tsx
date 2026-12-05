@@ -1,5 +1,5 @@
 import { ArrowRight, CaretDown, CaretUp } from '@phosphor-icons/react'
-import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { cx } from '../../lib/cx'
 import { type SortDirection, type SortValue, sortRows } from '../../lib/sort'
 
@@ -34,6 +34,10 @@ type DataTableProps<T> = {
   stickyFirstColumn?: boolean
   /** Spells out every abbreviated header in a line under the table, so nobody has to hover. */
   showKey?: boolean
+  /** The row whose detail is open under it, by `getRowId`. Needs `renderExpanded` and `onRowClick`. */
+  expandedRowId?: string | number | null
+  /** The detail shown under the expanded row, full width and kept in view when the table scrolls sideways. */
+  renderExpanded?: (row: T) => ReactNode
 }
 
 /** A dense, client-sorted table. Nulls sort last in both directions (see lib/sort). */
@@ -47,6 +51,8 @@ export function DataTable<T>({
   stickyHeader,
   stickyFirstColumn,
   showKey,
+  expandedRowId,
+  renderExpanded,
 }: DataTableProps<T>) {
   const [sort, setSort] = useState<SortState | null>(initialSort ?? null)
 
@@ -95,7 +101,7 @@ export function DataTable<T>({
         role={overflow.clipped ? 'region' : undefined}
         aria-label={overflow.clipped ? caption : undefined}
         tabIndex={overflow.clipped ? 0 : undefined}
-        className="overflow-x-auto -outline-offset-2"
+        className="@container overflow-x-auto -outline-offset-2"
       >
       <table className="w-full border-collapse">
         <caption className="sr-only">{caption}</caption>
@@ -146,38 +152,55 @@ export function DataTable<T>({
           </tr>
         </thead>
         <tbody>
-          {sorted.map((row) => (
-            <tr
-              key={getRowId(row)}
-              tabIndex={onRowClick ? 0 : undefined}
-              onClick={onRowClick ? () => onRowClick(row) : undefined}
-              onKeyDown={
-                onRowClick
-                  ? (event) => {
-                      if (event.key === 'Enter' && event.target === event.currentTarget) onRowClick(row)
-                    }
-                  : undefined
-              }
-              className={cx(
-                'group h-9 border-b border-line transition-colors duration-150 ease-out hover:bg-raised',
-                onRowClick && 'cursor-pointer -outline-offset-2',
-              )}
-            >
-              {columns.map((column, index) => (
-                <td
-                  key={column.id}
+          {sorted.map((row) => {
+            const id = getRowId(row)
+            const expandable = Boolean(renderExpanded && onRowClick)
+            const expanded = expandable && expandedRowId === id
+            return (
+              <Fragment key={id}>
+                <tr
+                  tabIndex={onRowClick ? 0 : undefined}
+                  aria-expanded={expandable ? expanded : undefined}
+                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  onKeyDown={
+                    onRowClick
+                      ? (event) => {
+                          if (event.key === 'Enter' && event.target === event.currentTarget) onRowClick(row)
+                        }
+                      : undefined
+                  }
                   className={cx(
-                    'px-3 whitespace-nowrap',
-                    alignRight(column) ? 'text-right' : 'text-left',
-                    column.numeric && 'num',
-                    pinned(index) && 'sticky left-0 bg-ground transition-colors duration-150 ease-out group-hover:bg-raised',
+                    'group h-9 border-b border-line transition-colors duration-150 ease-out hover:bg-raised',
+                    onRowClick && 'cursor-pointer -outline-offset-2',
+                    expanded && 'bg-raised',
                   )}
                 >
-                  {column.cell ? column.cell(row) : column.accessor(row)}
-                </td>
-              ))}
-            </tr>
-          ))}
+                  {columns.map((column, index) => (
+                    <td
+                      key={column.id}
+                      className={cx(
+                        'px-3 whitespace-nowrap',
+                        alignRight(column) ? 'text-right' : 'text-left',
+                        column.numeric && 'num',
+                        pinned(index) && 'sticky left-0 transition-colors duration-150 ease-out group-hover:bg-raised',
+                        pinned(index) && (expanded ? 'bg-raised' : 'bg-ground'),
+                      )}
+                    >
+                      {column.cell ? column.cell(row) : column.accessor(row)}
+                    </td>
+                  ))}
+                </tr>
+                {expanded && renderExpanded && (
+                  <tr className="border-b border-line">
+                    <td colSpan={columns.length} className="p-0">
+                      {/* As wide as the scroller and pinned to its left edge, so it never scrolls out of view. */}
+                      <div className="sticky left-0 w-[100cqw]">{renderExpanded(row)}</div>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            )
+          })}
         </tbody>
       </table>
       </div>

@@ -43,6 +43,11 @@ METRICS: list[dict] = [
 ]
 METRIC_KEYS = [m["key"] for m in METRICS]
 
+# Winning the ball: a ball recovery, an interception or a won tackle. Unqualified column names, so
+# it reads in any query over ``ev`` joined only to ``sample``.
+REGAIN = ("(type IN ('Ball Recovery','Interception')"
+          " OR (type='Duel' AND sub_type='Tackle' AND outcome IN ('Won','Success In Play','Success Out')))")
+
 # A completed pass or a carry that starts outside the final third and ends inside it.
 _ENTRY = "type IN ('Pass','Carry') AND x<80 AND end_x>=80 AND (type='Carry' OR outcome='Complete')"
 
@@ -68,9 +73,7 @@ _SQL = f"""
     count(*) FILTER (WHERE type='Pass' AND x>=80) AS f3_passes,
     count(*) FILTER (WHERE x>=48 AND (type IN ('Interception','Foul Committed','Dribbled Past')
                                       OR (type='Duel' AND sub_type='Tackle'))) AS def_actions_high60,
-    count(*) FILTER (WHERE x>=80 AND (type IN ('Ball Recovery','Interception')
-        OR (type='Duel' AND sub_type='Tackle' AND outcome IN ('Won','Success In Play','Success Out'))))
-      AS high_regains,
+    count(*) FILTER (WHERE x>=80 AND {REGAIN}) AS high_regains,
     count(*) FILTER (WHERE type='Pressure') AS pressures,
     count(*) FILTER (WHERE type='Pressure' AND x>=80) AS pressures_f3,
     count(*) FILTER (WHERE type='Pass' AND sub_type='Goal Kick') AS goal_kicks,

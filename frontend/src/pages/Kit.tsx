@@ -13,11 +13,14 @@ import { HeatGridLayer } from '../components/pitch/HeatGridLayer'
 import { NetworkLayer } from '../components/pitch/NetworkLayer'
 import { Pitch } from '../components/pitch/Pitch'
 import { ShotLayer } from '../components/pitch/ShotLayer'
+import { ShotLegend } from '../components/pitch/ShotLegend'
+import { ThirdsLayer } from '../components/pitch/ThirdsLayer'
+import { PlayerCard } from '../components/match/PlayerCard'
 import { ZoneLayer } from '../components/pitch/ZoneLayer'
 import { PageHeader } from '../components/shell/PageHeader'
 import { AttributeCell } from '../components/ui/AttributeCell'
 import { Button } from '../components/ui/Button'
-import { ComparisonBar } from '../components/ui/ComparisonBar'
+import { ComparisonTable } from '../components/ui/ComparisonTable'
 import { type Column, DataTable } from '../components/ui/DataTable'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorState } from '../components/ui/ErrorState'
@@ -36,7 +39,10 @@ import {
   ENGLAND_INSIGHT,
   ENTRIES,
   FINAL,
+  FINAL_BOX_SCORE,
   FINAL_COMPARISON,
+  FINAL_PLAYERS,
+  FINAL_THIRDS,
   FINDINGS,
   GEORGIA,
   GEORGIA_LAST_2_FINDING,
@@ -61,10 +67,21 @@ import {
   type TeamRow,
 } from '../fixtures/kit'
 import { formatFormation, formatMetric, positionAbbr } from '../lib/format'
+import { tacklesInterceptions, thirdsSummary } from '../lib/matchTabs'
 import { rankPhrase } from '../lib/metric'
+import type { MatchPlayer } from '../api/types'
 import { ATTRIBUTE_KEYS, ATTRIBUTE_LABELS, ATTRIBUTE_SHORT, type Finding } from '../lib/types'
 
 type KitPlayer = (typeof PLAYERS)[number]
+
+const MATCH_PLAYER_COLUMNS: Column<MatchPlayer>[] = [
+  { id: 'name', header: 'Player', accessor: (p) => p.display_name, width: '12rem' },
+  { id: 'mins', header: 'Min', headerTitle: 'Minutes played', accessor: (p) => Math.floor(p.mins), numeric: true, width: '4rem' },
+  { id: 'xa', header: 'xA', headerTitle: 'Expected assists', accessor: (p) => p.xa, cell: (p) => formatMetric(p.xa, 2), numeric: true, width: '4.5rem' },
+  { id: 'prgp', header: 'PrgP', headerTitle: 'Progressive passes', accessor: (p) => p.progressive_passes, numeric: true, width: '4.5rem' },
+  { id: 'prs', header: 'Prs', headerTitle: 'Pressures', accessor: (p) => p.pressures, numeric: true, width: '4rem' },
+  { id: 'tklint', header: 'Tkl+Int', headerTitle: 'Tackles plus interceptions', accessor: tacklesInterceptions, numeric: true },
+]
 
 const TEAM_COLUMNS: Column<TeamRow>[] = [
   {
@@ -140,6 +157,7 @@ export default function Kit() {
   const [sample, setSample] = useState<Sample>('all')
   const [selected, setSelected] = useState<Finding | null>(null)
   const [openedTeam, setOpenedTeam] = useState<string | null>(null)
+  const [openedPlayer, setOpenedPlayer] = useState<number | null>(6655)
   const [retries, setRetries] = useState(0)
   const [noteOpen, setNoteOpen] = useState(true)
   const [rating, setRating] = useState<1 | -1 | null>(null)
@@ -180,20 +198,15 @@ export default function Kit() {
         </StatRow>
       </Section>
 
-      <Section title="Comparison bar" note="Two sides of one metric as shares of a track: which number is larger, not which is better. Spain v England, the final.">
-        <div className="max-w-xl border-t border-line">
-          {FINAL_COMPARISON.map((m) => (
-            <div key={m.key} className="grid min-h-9 grid-cols-[5rem_minmax(0,1fr)_5rem] items-center gap-x-3 border-b border-line py-1.5">
-              <span className="num">{formatMetric(m.home, m.decimals)}</span>
-              <span className="min-w-0">
-                <span className="block text-center text-sm text-ink-2">
-                  {m.label} <span className="text-xs text-ink-3">{m.unit}</span>
-                </span>
-                <ComparisonBar left={m.home} right={m.away} className="mt-1" />
-              </span>
-              <span className="num text-right">{formatMetric(m.away, m.decimals)}</span>
-            </div>
-          ))}
+      <Section title="Comparison table" note="Two sides of one metric as shares of a track: which number is larger, not which is better. Spain v England, the final: per-90 rates, then the box score.">
+        <div className="grid max-w-5xl gap-x-8 gap-y-6 desk:grid-cols-2">
+          <ComparisonTable
+            title="Rates and style"
+            leftName={SPAIN.name}
+            rightName={ENGLAND.name}
+            rows={FINAL_COMPARISON.map((m) => ({ key: m.key, label: m.label, unit: m.unit, decimals: m.decimals, left: m.home, right: m.away }))}
+          />
+          <ComparisonTable title="Match stats" leftName={SPAIN.name} rightName={ENGLAND.name} rows={FINAL_BOX_SCORE} />
         </div>
       </Section>
 
@@ -349,6 +362,19 @@ export default function Kit() {
         />
       </Section>
 
+      <Section title="Expanding rows" note="A row with renderExpanded opens its detail under it on click or Enter, pinned to the left while the table scrolls. Two players in the final; Fabián Ruiz is open.">
+        <DataTable
+          caption="Two players in the final"
+          columns={MATCH_PLAYER_COLUMNS}
+          rows={FINAL_PLAYERS}
+          getRowId={(p) => p.player_id}
+          onRowClick={(p) => setOpenedPlayer((current) => (current === p.player_id ? null : p.player_id))}
+          expandedRowId={openedPlayer}
+          renderExpanded={(p) => <PlayerCard player={p} shots={SHOTS.filter((s) => s.player === p.display_name)} />}
+          stickyFirstColumn
+        />
+      </Section>
+
       <Section title="Finding row" note="Kind and claim, what to do about it, the numbers behind it, how clear, how sure, stable ID. A row is a button when it leads to evidence.">
         <div className="border-t border-line">
           {FINDINGS.map((finding) => (
@@ -431,6 +457,23 @@ export default function Kit() {
             <div className="max-w-80">
               <Pitch half="attacking" orientation="vertical" aria-label="The same shots drawn in the comparison colour">
                 <ShotLayer shots={SHOTS} tone="series-2" />
+              </Pitch>
+            </div>
+          </Example>
+          <Example title="Shots by outcome." note="The same shots, marked by what happened: volt goals, white saves, grey misses, dashed grey blocks.">
+            <div className="max-w-80">
+              <Pitch half="attacking" aria-label="Spain's shots in the final, marked by outcome">
+                <ShotLayer shots={SHOTS} colorBy="outcome" />
+              </Pitch>
+              <div className="mt-2">
+                <ShotLegend />
+              </div>
+            </div>
+          </Example>
+          <Example title="Thirds." note={`Spain's pressures in the final. ${thirdsSummary(FINAL_THIRDS.spain.pressures, 'pressures')} The busiest third is volt.`}>
+            <div className="max-w-60">
+              <Pitch orientation="vertical" aria-label="Spain pressures in the final by third">
+                <ThirdsLayer thirds={FINAL_THIRDS.spain.pressures} />
               </Pitch>
             </div>
           </Example>

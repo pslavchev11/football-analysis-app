@@ -12,11 +12,15 @@ type TabsProps<Id extends string> = {
   label: string
 }
 
-/** Tab strip only. The caller renders the panel for `value` (give it `role="tabpanel"`). */
+/**
+ * Tab strip only. The caller renders the panel for `value` (give it `role="tabpanel"`). On a narrow
+ * screen the strip scrolls sideways; its line is an inset shadow so the scroller cannot clip the
+ * active tab's 2px underline.
+ */
 export function Tabs<Id extends string>({ items, value, onChange, label }: TabsProps<Id>) {
   const list = useRef<HTMLDivElement>(null)
   return (
-    <div ref={list} role="tablist" aria-label={label} className="flex gap-1 border-b border-line px-1">
+    <div ref={list} role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto px-1 shadow-[inset_0_-1px_0_var(--color-line)] [scrollbar-width:none]">
       {items.map((item, index) => {
         const active = item.id === value
         return (
@@ -35,7 +39,7 @@ export function Tabs<Id extends string>({ items, value, onChange, label }: TabsP
               focusByRole(list.current, 'tab', next)
             }}
             className={cx(
-              '-mb-px h-9 border-b-2 px-3 text-xs font-semibold tracking-[0.04em] uppercase transition-colors duration-150 ease-out',
+              'h-9 shrink-0 border-b-2 px-2 text-xs font-semibold desk:px-3 tracking-[0.04em] uppercase transition-colors duration-150 ease-out',
               active ? 'border-accent text-ink' : 'border-transparent text-ink-2 hover:text-ink',
             )}
           >

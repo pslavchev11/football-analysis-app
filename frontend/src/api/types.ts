@@ -10,8 +10,9 @@ export type {
   PassNetwork,
   Player,
   Shot,
+  Thirds,
 } from '../lib/types'
-import type { Confidence, Metric, Shot } from '../lib/types'
+import type { Confidence, HeatGrid, Metric, Shot, Thirds } from '../lib/types'
 
 export type Health = { status: string; data_ready: boolean; competition_seasons: number }
 
@@ -128,4 +129,77 @@ export type MatchSummary = {
   }[]
   xg_timeline: { team_id: number; points: TimelinePoint[] }[]
   period_ends: number[]
+}
+
+/** The match page's tabs. Totals for the whole match; null wherever the denominator is zero. */
+type MatchTeamRef = { side: 'home' | 'away'; team: { id: number; name: string } }
+
+/** `GET /api/matches/{id}/stats`: the box score. `pass_share` is a share of passes, not possession. */
+export type MatchTeamStats = MatchTeamRef & {
+  goals: number
+  xg: number
+  npxg: number
+  shots: number
+  shots_on_target: number
+  penalties: number
+  big_chances: number
+  passes: number
+  passes_completed: number
+  pass_accuracy: number | null
+  pass_share: number | null
+}
+export type MatchStats = { match_id: number; big_chance_xg: number; teams: MatchTeamStats[] }
+
+/** `GET /api/matches/{id}/pressing`. Thirds and grids are in the pressing team's own frame. */
+export type MatchTeamPressing = MatchTeamRef & {
+  ppda: number | null
+  pressures: number
+  successful_pressures: number
+  pressure_success_pct: number | null
+  counterpressures: number
+  regains: number
+  high_regains: number
+  thirds: Record<'pressures' | 'regains', Thirds>
+  grids: Record<'pressures' | 'regains', HeatGrid>
+}
+export type MatchPressing = { match_id: number; window_seconds: number; teams: MatchTeamPressing[] }
+
+/** One row of `GET /api/matches/{id}/players`: match totals; minutes come from events. */
+export type MatchPlayer = {
+  player_id: number
+  display_name: string
+  jersey_number: number | null
+  position: string | null
+  started: boolean
+  mins: number
+  shots: number
+  shots_on_target: number
+  goals: number
+  assists: number
+  xg: number
+  npxg: number
+  xa: number
+  key_passes: number
+  passes: number
+  passes_completed: number
+  pass_accuracy: number | null
+  progressive_passes: number
+  progressive_carries: number
+  dribbles_completed: number
+  pressures: number
+  tackles: number
+  interceptions: number
+  regains: number
+}
+export type MatchPlayers = { match_id: number; teams: (MatchTeamRef & { players: MatchPlayer[] })[] }
+
+/** One entry of `GET /api/matches/{id}/shots`, in match order and in the shooter's frame. */
+export type MatchShotRow = ShotRow & {
+  period: number
+  minute: number
+  player_id: number | null
+  body_part: string | null
+  play_pattern: string | null
+  on_target: boolean
+  big_chance: boolean
 }

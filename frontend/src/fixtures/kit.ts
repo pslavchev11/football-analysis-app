@@ -5,7 +5,9 @@
  */
 import type { InsightResponse, LiveMatch, ProviderInfo } from '../api/live'
 import type { LlmStatus, PlaybookNote } from '../lib/llm'
-import type { EntryZones, Finding, HeatGrid, Metric, PassNetwork, Player, Shot } from '../lib/types'
+import type { MatchPlayer } from '../api/types'
+import type { ComparisonRowData } from '../lib/matchTabs'
+import type { EntryZones, Finding, HeatGrid, Metric, PassNetwork, Player, Shot, Thirds } from '../lib/types'
 
 export const SPAIN = { id: 772, name: 'Spain' } as const
 export const ENGLAND = { id: 768, name: 'England' } as const
@@ -30,6 +32,36 @@ export const FINAL_COMPARISON = [
   { key: 'field_tilt', label: 'Field tilt', unit: '%', decimals: 1, home: 68.44444444444444, away: 31.555555555555557 },
   { key: 'ppda', label: 'PPDA', unit: 'passes', decimals: 1, home: 8.608695652173912, away: 17.55 },
 ] as const
+
+/** The final's box score (`/api/matches/3943043/stats`), as comparison rows: Spain left, England right. */
+export const FINAL_BOX_SCORE: ComparisonRowData[] = [
+  { key: 'xg', label: 'xG', decimals: 2, left: 1.791713124, right: 0.726377697 },
+  { key: 'shots_on_target', label: 'Shots on target', decimals: 0, left: 6, right: 3 },
+  { key: 'pass_accuracy', label: 'Pass accuracy', unit: '%', decimals: 1, left: 87.5, right: 78.63777089783282 },
+  { key: 'pass_share', label: 'Pass share', unit: '% of passes', decimals: 1, left: 64.69945355191257, right: 35.30054644808743 },
+]
+
+/** Pressures and regains by third in the final (`/api/matches/3943043/pressing`), each team's own frame. */
+export const FINAL_THIRDS: Record<'spain' | 'england', Record<'pressures' | 'regains', Thirds>> = {
+  spain: { pressures: { defensive: 53, middle: 53, final: 56 }, regains: { defensive: 19, middle: 15, final: 15 } },
+  england: { pressures: { defensive: 54, middle: 75, final: 36 }, regains: { defensive: 14, middle: 15, final: 16 } },
+}
+
+/** Two rows of `/api/matches/3943043/players`: Spain's Fabián Ruiz and England's Kyle Walker. */
+export const FINAL_PLAYERS: MatchPlayer[] = [
+  {
+    player_id: 6655, display_name: 'Fabián Ruiz', jersey_number: 8, position: 'Left Defensive Midfield', started: true,
+    mins: 96.07321666666667, shots: 2, shots_on_target: 1, goals: 0, assists: 0, xg: 0.080688792, npxg: 0.080688792,
+    xa: 0.11716255, key_passes: 2, passes: 63, passes_completed: 55, pass_accuracy: 87.3015873015873, progressive_passes: 12,
+    progressive_carries: 4, dribbles_completed: 1, pressures: 18, tackles: 4, interceptions: 0, regains: 9,
+  },
+  {
+    player_id: 3205, display_name: 'Kyle Walker', jersey_number: 2, position: 'Right Back', started: true,
+    mins: 96.07321666666667, shots: 0, shots_on_target: 0, goals: 0, assists: 0, xg: 0, npxg: 0, xa: 0, key_passes: 0,
+    passes: 42, passes_completed: 36, pass_accuracy: 85.71428571428571, progressive_passes: 5, progressive_carries: 1,
+    dribbles_completed: 1, pressures: 15, tackles: 2, interceptions: 1, regains: 4,
+  },
+]
 
 /** A selection of Spain's profile metrics, with the 24-team baseline. */
 export const SPAIN_METRICS: Metric[] = [

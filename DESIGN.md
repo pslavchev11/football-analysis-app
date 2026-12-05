@@ -134,7 +134,7 @@ Shell (`frontend/src/components/shell`):
 
 Primitives (`frontend/src/components/ui`):
 
-- `Tabs`: uppercase tab strip, arrow-key navigation, active tab marked by a 2px bottom line in accent.
+- `Tabs`: uppercase tab strip, arrow-key navigation, active tab marked by a 2px bottom line in accent. On a narrow screen the strip scrolls sideways rather than clipping a tab.
 - `Segmented`: a small exclusive choice (`radiogroup`), such as All / Last 5 / Last 3; the chosen segment is inverted (`ink-2` ground).
 - `Button`: `primary` (accent ground, one per screen) and `quiet` (1px border); 28px and 32px high.
 - `Tag`: an inline 12px label with a 1px border; tones neutral, strong, accent, warn, bad.
@@ -142,9 +142,10 @@ Primitives (`frontend/src/components/ui`):
 - `Stat` / `StatRow`: a big numeral with its label below, in rows split by vertical rules.
 - `MetricRow`: label, value, a 120px track (tick at the competition mean, marker at the value, a caret when the value is past the end), and the rank in words. From one standard deviation out the value is volt, `bad` or bold by direction. Without a baseline it shows the value alone.
 - `AttributeCell`: a derived 1 to 20 value in four bands (dim, grey, white, volt); an en dash under 180 minutes.
-- `DataTable`: a dense client-sorted table; sortable headers are buttons, clickable rows open on Enter, nulls sort last both ways. Abbreviated headers carry their full name, and with `showKey` a column key under the table spells every one out (the competition and players tables use it); the first column can be pinned; columns out of view are announced under the table.
+- `DataTable`: a dense client-sorted table; sortable headers are buttons, clickable rows open on Enter, nulls sort last both ways. Abbreviated headers carry their full name, and with `showKey` a column key under the table spells every one out (the competition and players tables use it); the first column can be pinned; columns out of view are announced under the table. With `renderExpanded` a clicked row opens its detail under it (`aria-expanded`), pinned to the left edge while the table scrolls sideways; the match page's player card uses it.
 - `FindingRow`: in briefing order: the kind as an icon and a word (Strength in volt, Weakness in `bad`, Tendency), the title, the implication, then the numbers; a "Clear" or "Notable" tag, confidence with the sample size (always shown, `warn` when low), stable ID; a button when it leads to evidence. Full width in the main column (tags under the text), compact in the rail.
 - `ComparisonBar`: two sides of one metric as shares of a 4px track, the first side in volt from the left and the other in `series-2`; it says which number is larger, never which is better, so the numbers stay at both ends. Used in the match page's team comparison.
+- `ComparisonTable`: two teams side by side, one metric per row: both numbers at the ends, the label and unit with a `ComparisonBar` between them. A metric neither side has a value for is left out, never shown as zero.
 - `EmptyState`, `ErrorState`, `Skeleton` / `SkeletonRows`: one line and one action; the message and Retry; placeholders at real row height, no spinners.
 - `LiveDot`: an 8px dot that pulses only while a match is live, always with a text label.
 - `Field`, `Select`, `TextInput`: a form control with its label always visible above it; 32px high,
@@ -154,6 +155,10 @@ Opponent hub (`frontend/src/components/hub`):
 
 - `SampleControl`: the top bar's two radio groups, each with its label visible ("Sample", "Venue").
 - `FindingsRail`: the findings the page does not already list, headed "Other findings" with a count, so no finding is on screen twice. Overview has no rail: it groups every finding under the report's three headings (How they play, Where they hurt you, Where to hurt them), each with a count, and an empty group says so.
+
+Match page (`frontend/src/components/match`, panels in `pages/match`): `/match/:id/:tab?` with Overview, Pressing, Chances and Players; every panel has its own skeleton, error and empty state.
+
+- `PlayerCard`: one player's match under their table row, on `panel` with no border: the numbers in four groups (Shooting, Creating, On the ball, Defending) and their shots on a half pitch when they had any.
 
 Match centre (`frontend/src/components/live`):
 
@@ -183,8 +188,11 @@ not metres: the penalty area is 18 deep and 44 wide. There are exactly two orien
 crops to x 60 to 120. Every pitch shows an "Attack" arrow, and all mapping goes through
 `lib/pitch.ts` (`toSvg`, `rectToSvg`, `binIndex`), which is unit-tested against a lopsided sample
 because a flipped axis is invisible on symmetric data. The layers are `ShotLayer` (size is xG,
-goals filled, others rings, penalties off by default), `HeatGridLayer` (accent opacity carries the
-value), `NetworkLayer` (positions as nodes, passes as line width) and `ZoneLayer` (the three lanes
+goals filled, others rings, penalties off by default; with `colorBy="outcome"` a goal is the one
+filled volt mark, a save a white ring, a miss a grey ring and a block a dashed grey ring, keyed by
+`ShotLegend`), `HeatGridLayer` (accent opacity carries the value), `ThirdsLayer` (the three thirds
+along the length with share and count, the busiest in accent), `NetworkLayer` (positions as nodes,
+passes as line width) and `ZoneLayer` (the three lanes
 of the final third, the largest in accent). Lines keep a 1px stroke at any size and labels stay at
 12 to 13px on screen.
 
