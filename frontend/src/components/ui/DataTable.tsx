@@ -101,7 +101,7 @@ export function DataTable<T>({
         role={overflow.clipped ? 'region' : undefined}
         aria-label={overflow.clipped ? caption : undefined}
         tabIndex={overflow.clipped ? 0 : undefined}
-        className="@container overflow-x-auto -outline-offset-2"
+        className="@container relative overflow-x-auto -outline-offset-2"
       >
       <table className="w-full border-collapse">
         <caption className="sr-only">{caption}</caption>
